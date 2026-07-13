@@ -50,8 +50,26 @@ admin token and saves config to `~/.config/autormm/autormm.json`.
 
 ## 2. Open the dashboard
 
-Browse to `http://<hub-ip>:8765`, click the **🔑** icon, and paste the admin
-token. See the [Dashboard Guide](Dashboard-Guide).
+Browse to `http://<hub-ip>:8765`. Sign in with the **admin token** (click 🔑 →
+*Use an access token*) — or, better, create a **login account** (below) and sign
+in with a username + password. See the [Dashboard Guide](Dashboard-Guide).
+
+## Login accounts (recommended)
+
+The one-time admin token is fine to bootstrap, but for day-to-day access create
+password logins — passwords are stored as **argon2id** hashes in
+`~/.config/autormm/admins.json`, and a successful login issues a signed
+12-hour session token:
+
+```bash
+autormm-server admin add alice     # prompts for a password (min 8 chars)
+autormm-server admin list
+autormm-server admin rm alice
+```
+
+Once any account exists, the dashboard shows a username/password form. The admin
+token keeps working (for the CLI and as a fallback), so guard it. Changes take
+effect immediately — no restart needed.
 
 ## Where should the hub live on the network?
 
