@@ -68,9 +68,10 @@ back to JPEG automatically.)
 
 ## Terminal doesn't work on a Windows host
 
-The Windows agent terminal isn't available yet (it needs ConPTY). Use the
-browser/CLI terminal on Linux/macOS hosts; on Windows, use `exec` for one-off
-commands.
+The Windows terminal (PowerShell via ConPTY) needs **Windows 10 1809 or newer**
+and an agent on **v0.4.7+**. If the host is older, or the agent hasn't updated,
+you'll see an error — update the hub and let the host self-update (or use `exec`
+for one-off commands).
 
 ## Can't reach the dashboard from another machine
 

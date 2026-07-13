@@ -9,7 +9,7 @@ a host's `--allow-exec=false` setting.
 A real PTY shell on the host, streamed to a browser terminal.
 
 - **From the dashboard:** click a host → **Terminal**. Or use the **Terminal**
-  button on the host card.
+  button on the host card. It opens in a compact popup window.
 - **From the CLI:**
   ```bash
   autormm-client shell <host>
@@ -17,8 +17,9 @@ A real PTY shell on the host, streamed to a browser terminal.
   This behaves like SSH — raw mode, window-resize support — and ends when the
   remote shell exits.
 
-Supported on **Linux and macOS** agents. (Windows agent terminal is not yet
-available — it needs ConPTY.)
+Runs `bash`/`$SHELL` on **Linux/macOS** and **PowerShell** on **Windows**
+(Windows 10 1809+, via ConPTY). **Copy/paste:** select text and press
+**Ctrl+Shift+C** to copy; **Ctrl+V** (or right-click) to paste.
 
 ## Remote desktop
 
