@@ -31,6 +31,22 @@ work.
   desktop installer sets this up. Running the agent as a system service (no
   session) won't capture the screen.
 
+## Windows agent install fails (`Access is denied` / `parameter is incorrect`)
+
+The Windows install registers a logon **scheduled task that runs with highest
+privileges**, so it must be run from an **elevated** PowerShell — Start →
+right-click *Windows PowerShell* → *Run as administrator*, then paste the
+Add-host command again. `Access is denied` (0x80070005) means the window wasn't
+elevated. (Older builds also failed with `The parameter is incorrect`
+(0x80070057) on a bare username — fixed in v0.4.1; update the hub if you still
+see it.)
+
+Just want to test quickly without installing the task? Run the agent in the
+foreground instead:
+```powershell
+& "$env:LOCALAPPDATA\autormm\autormm-agent.exe" -server http://<hub-ip>:8765 -token <enroll>
+```
+
 ## No H.264 toggle in the remote viewer
 
 The **JPEG-tile / H.264** toggle only appears when both ends can do H.264:

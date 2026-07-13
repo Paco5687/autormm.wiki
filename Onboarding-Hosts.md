@@ -21,7 +21,9 @@ curl -fsSL "http://<hub-ip>:8765/install.sh?token=<enroll>" | sudo sh
 curl -fsSL "http://<hub-ip>:8765/install.sh?token=<enroll>&desktop=1" | sh
 ```
 
-**Windows** (PowerShell, as the console user)
+**Windows** — run in an **elevated** PowerShell (Start → right-click *Windows
+PowerShell* → *Run as administrator*), signed in as the user who sits at the
+console. Registering the highest-privilege logon task needs admin rights.
 ```powershell
 iwr -useb "http://<hub-ip>:8765/install.ps1?token=<enroll>" | iex
 ```
