@@ -27,7 +27,12 @@ something is firing.
 
 - **Time-series graphs** — CPU, memory, disk, and network over a selectable
   range (1h / 6h / 24h / 7d). Requires the history DB (on by default).
-- **Top processes** — by CPU / memory.
+- **Top processes** — by CPU / memory, each with a **✕** to force-kill it.
+- **Service control** — enter a service name and **Start / Stop / Restart**
+  (`systemctl` on Linux, `Start/Stop/Restart-Service` on Windows). On Linux
+  headless hosts the agent is root, so this just works; on Windows the agent
+  runs as the logged-in user, so controlling most services needs the host's
+  service permissions (an unelevated agent can't stop system services).
 - **Software inventory** — click *Load software inventory* to list installed
   packages (dpkg/rpm on Linux, installed programs on Windows, brew on macOS)
   with a filter box.
