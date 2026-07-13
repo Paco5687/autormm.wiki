@@ -25,6 +25,8 @@ something is firing.
 
 **Click a card** to open its detail view:
 
+- **Device info** — IP + MAC address, CPU model and core count, total RAM,
+  OS / kernel version, virtualization (e.g. kvm/vmware), and the agent version.
 - **Time-series graphs** — CPU, memory, disk, and network over a selectable
   range (1h / 6h / 24h / 7d). Requires the history DB (on by default).
 - **Top processes** — by CPU / memory, each with **⟳ restart** (stop and
