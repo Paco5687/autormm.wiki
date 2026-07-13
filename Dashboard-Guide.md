@@ -27,7 +27,9 @@ something is firing.
 
 - **Time-series graphs** — CPU, memory, disk, and network over a selectable
   range (1h / 6h / 24h / 7d). Requires the history DB (on by default).
-- **Top processes** — by CPU / memory, each with a **✕** to force-kill it.
+- **Top processes** — by CPU / memory, each with **⟳ restart** (stop and
+  relaunch it with the same command line — best-effort; service-managed
+  processes are better handled with the service controls) and **✕ force-kill**.
 - **Service control** — enter a service name and **Start / Stop / Restart**
   (`systemctl` on Linux, `Start/Stop/Restart-Service` on Windows). On Linux
   headless hosts the agent is root, so this just works; on Windows the agent
