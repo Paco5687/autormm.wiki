@@ -42,6 +42,15 @@ It starts on **All** (every display side by side); click **Display 1**,
 **Display 2**, … to isolate one (the primary is marked ★). You can switch live
 during the session.
 
+### Display resolution
+
+The viewer bar has a resolution dropdown (next to the display picker) listing the
+modes the host reports for the active display. Pick one to change the host's
+resolution live — handy for dropping a 4K workstation to 1080p for a larger,
+smoother remote view. It targets the selected display; when viewing **All** on a
+multi-monitor host it's hidden (there's no single resolution for the union).
+Needs `xrandr` on Linux hosts; Windows is built in.
+
 ### Remote cursor
 
 The host's mouse pointer is drawn as an overlay in the viewer. Screen capture
