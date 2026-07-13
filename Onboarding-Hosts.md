@@ -44,6 +44,16 @@ a few seconds.
 A headless host shows up as monitor-only — the **Remote** button is disabled
 because there's no graphical session to stream.
 
+## Keeping hosts up to date
+
+Agents **auto-update to match the hub** — on Windows via the tray, on Linux via
+the systemd service (it downloads the new binary and exits; systemd relaunches
+it). Each update is validated first: the downloaded binary must be the right
+size, a real executable, and report the hub's exact version when run, or it's
+rejected and the current agent keeps running. So to roll out an upgrade, just
+update the hub — the fleet follows within a few hours (or force one host now
+from the Windows tray → **Update to latest**).
+
 ## Manual install
 
 If you'd rather not pipe a script, grab the agent from a release (or
