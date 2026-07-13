@@ -6,44 +6,49 @@ dashboard — see [Onboarding Hosts](Onboarding-Hosts).
 ## Requirements
 
 - One always-on Linux box for the hub (a NUC, Pi, spare PC, or VM).
-- The `autormm-server` binary — from a [release](https://github.com/Paco5687/autormm/releases)
-  or built with `make build`.
+- `curl` (for the one-line installer). Nothing else — no Go toolchain needed.
 
-## 1. Run the hub
+## 1. Install the hub (one command)
 
-```bash
-autormm-server
-```
-
-On first run it:
-
-- generates and **saves** its admin + enroll tokens (so they survive restarts),
-- turns on the history database,
-- prints a banner with the **dashboard URL** and **admin token**.
-
-```
-┌───────────────────────────────────────────────────────────┐
-│  autormm is ready                                           │
-│  Dashboard:   http://<hub-ip>:8765                          │
-│  Admin token: ••••••••••••••••••••••••••                    │
-└───────────────────────────────────────────────────────────┘
-```
-
-Copy the admin token — you'll paste it into the dashboard.
-
-## 2. Keep it running
-
-Use the provided systemd **user** service so it starts on boot:
+Run this on your Linux hub box:
 
 ```bash
-./deploy/install-server.sh --bin dist/autormm-server
-# installs the binary + systemd unit, generates tokens, enables the service
+curl -fsSL https://raw.githubusercontent.com/Paco5687/autormm/main/deploy/get.sh | bash -s -- server
 ```
 
-Or wire it up manually with `deploy/systemd/autormm-server.service` and
-`deploy/systemd/server.env.example`.
+This downloads the latest release, verifies its checksum, installs
+`autormm-server` as a systemd **user** service (so it starts on boot and turns
+on the history database), and — **on first run — generates and prints your two
+tokens**:
 
-## 3. Open the dashboard
+```
+  ADMIN TOKEN  (clients/dashboard): ••••••••••••••••••••••••••
+  ENROLL TOKEN (agents):            ••••••••••••••••••••••••••
+```
+
+- **Admin token** — logs you into the dashboard and the client CLI.
+- **Enroll token** — used by agents joining the fleet (baked into the **Add
+  host** command for you, so you rarely paste it by hand).
+
+**Copy both now.** They're also saved to `~/.config/autormm/server.env` — re-read
+them any time with `cat ~/.config/autormm/server.env`. To pin a specific
+version instead of latest, prefix the command with `AUTORMM_VERSION=v0.4.0`.
+
+Check it's up: `systemctl --user status autormm-server`.
+
+### Alternative: from a downloaded binary
+
+If you already have the `autormm-server` binary (from a
+[release](https://github.com/Paco5687/autormm/releases) or `make build`):
+
+```bash
+./deploy/install-server.sh --bin ./autormm-server   # installs the service + generates + prints tokens
+```
+
+Or just run `autormm-server` in the foreground — it prints the dashboard URL and
+admin token and saves config to `~/.config/autormm/autormm.json`.
+
+## 2. Open the dashboard
 
 Browse to `http://<hub-ip>:8765`, click the **🔑** icon, and paste the admin
 token. See the [Dashboard Guide](Dashboard-Guide).
