@@ -31,6 +31,18 @@ work.
   desktop installer sets this up. Running the agent as a system service (no
   session) won't capture the screen.
 
+## No H.264 toggle in the remote viewer
+
+The **JPEG-tile / H.264** toggle only appears when both ends can do H.264:
+
+- the **host** has `ffmpeg` (with libx264) on its `PATH` — install it, then
+  restart the agent so it re-registers its capabilities;
+- your **browser** supports WebCodecs — use Chrome or Edge.
+
+If it's still JPEG-only, that's expected and harmless — JPEG-tile is the default
+and works everywhere. (If you pick H.264 and it can't decode, the viewer falls
+back to JPEG automatically.)
+
 ## Terminal doesn't work on a Windows host
 
 The Windows agent terminal isn't available yet (it needs ConPTY). Use the

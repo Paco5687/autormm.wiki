@@ -35,6 +35,35 @@ The host's live screen with mouse and keyboard control.
 button disabled. Screen capture uses **X11** on Linux (use Xorg or Xwayland —
 native Wayland isn't supported) and **GDI** on Windows.
 
+### Multiple monitors
+
+If the host has more than one display, the viewer bar shows a display picker.
+It starts on **All** (every display side by side); click **Display 1**,
+**Display 2**, … to isolate one (the primary is marked ★). You can switch live
+during the session.
+
+### Remote cursor
+
+The host's mouse pointer is drawn as an overlay in the viewer. Screen capture
+doesn't include the hardware cursor, so the agent streams its position
+separately — this is normal and needs no configuration.
+
+### H.264 codec (optional)
+
+The default codec is **JPEG tile-deltas**, which works everywhere. For smoother
+motion and lower bandwidth on video, the viewer bar offers a **JPEG-tile /
+H.264** toggle — but only when **both** ends support it:
+
+- the **host** has `ffmpeg` (with libx264) on its `PATH` — the encoder
+  (`winget install Gyan.FFmpeg` on Windows, `apt install ffmpeg` on Linux; then
+  restart the agent so it picks up the new `PATH`);
+- your **browser** supports WebCodecs (Chrome or Edge).
+
+If neither condition is met, no toggle appears and you stay on JPEG. If H.264 is
+selected but the browser can't decode the stream, the viewer **automatically
+falls back to JPEG-tile** — the remote desktop never breaks. H.264 is currently
+experimental; JPEG-tile remains the default at every connect.
+
 ## Running one-off commands
 
 You don't need an interactive shell for a quick command:
