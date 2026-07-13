@@ -31,21 +31,23 @@ work.
   desktop installer sets this up. Running the agent as a system service (no
   session) won't capture the screen.
 
-## Windows agent install fails (`Access is denied` / `parameter is incorrect`)
+## Windows agent (system-tray app)
 
-The Windows install registers a logon **scheduled task that runs with highest
-privileges**, so it must be run from an **elevated** PowerShell — Start →
-right-click *Windows PowerShell* → *Run as administrator*, then paste the
-Add-host command again. `Access is denied` (0x80070005) means the window wasn't
-elevated. (Older builds also failed with `The parameter is incorrect`
-(0x80070057) on a bare username — fixed in v0.4.1; update the hub if you still
-see it.)
-
-Just want to test quickly without installing the task? Run the agent in the
-foreground instead:
+On v0.4.1+ the Windows install is a **tray app** that needs **no admin** — it
+starts at logon via a per-user registry Run key. If you don't see the tray icon
+after installing, check the log at `%LOCALAPPDATA%\autormm\agent.log`, or run it
+in the foreground to watch it connect:
 ```powershell
-& "$env:LOCALAPPDATA\autormm\autormm-agent.exe" -server http://<hub-ip>:8765 -token <enroll>
+& "$env:LOCALAPPDATA\autormm\autormm-agent-tray.exe" -server http://<hub-ip>:8765 -token <enroll>
 ```
+To remove it: delete the `autormm-agent` value under
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` and end the
+`autormm-agent-tray` process (there is no Quit in the tray by design).
+
+Older builds (≤ v0.4.0) used a scheduled task and could fail with
+`Access is denied` (0x80070005, needed an elevated PowerShell) or
+`The parameter is incorrect` (0x80070057, a bare-username bug). Update the hub
+to v0.4.1+ to switch to the no-admin tray installer.
 
 ## No H.264 toggle in the remote viewer
 

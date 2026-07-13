@@ -21,16 +21,17 @@ curl -fsSL "http://<hub-ip>:8765/install.sh?token=<enroll>" | sudo sh
 curl -fsSL "http://<hub-ip>:8765/install.sh?token=<enroll>&desktop=1" | sh
 ```
 
-**Windows** — run in an **elevated** PowerShell (Start → right-click *Windows
-PowerShell* → *Run as administrator*), signed in as the user who sits at the
-console. Registering the highest-privilege logon task needs admin rights.
+**Windows** — run in a normal PowerShell (no admin needed), signed in as the
+user who sits at the console:
 ```powershell
 iwr -useb "http://<hub-ip>:8765/install.ps1?token=<enroll>" | iex
 ```
 
-The script downloads the agent **from your hub**, installs it as a service (or a
-per-user login task on Windows), and connects it. The host appears on the
-dashboard within a few seconds.
+On Windows this installs a small **system-tray app**: a status icon (● connected
+to the hub / ○ disconnected) that starts automatically at every logon via a
+per-user registry Run key — no admin, no scheduled task. On Linux the script
+installs a systemd service. Either way the host appears on the dashboard within
+a few seconds.
 
 ## Headless vs. desktop
 

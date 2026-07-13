@@ -64,6 +64,29 @@ selected but the browser can't decode the stream, the viewer **automatically
 falls back to JPEG-tile** — the remote desktop never breaks. H.264 is currently
 experimental; JPEG-tile remains the default at every connect.
 
+### Clipboard (copy/paste)
+
+Text copies both ways during a remote session:
+
+- **Local → host:** press **Ctrl/Cmd+V** in the viewer — your local clipboard is
+  sent to the host and pasted. This works even over plain `http`.
+- **Host → local:** copy on the host and it syncs back to your machine. This
+  direction writes your local clipboard via the browser Clipboard API, which
+  needs a **secure context** (https, or a zero-trust overlay terminating TLS,
+  or localhost) — over plain `http` the browser blocks it.
+
+### File transfer
+
+From a host's detail panel, click **Files**:
+
+- **Upload:** pick a file and send it — it lands in **`autormm-incoming`** in the
+  host user's home folder.
+- **Download:** enter a path on the host and it downloads to your browser.
+
+File access uses the same permission as the terminal, so a host installed with
+`--allow-exec=false` also blocks file transfer. (Phase 1 is single-file up/down;
+a folder browser is planned.)
+
 ## Running one-off commands
 
 You don't need an interactive shell for a quick command:
