@@ -1,0 +1,66 @@
+# Onboarding Hosts
+
+Adding a machine is one copy-paste. The hub serves the agent binary itself, so
+there's nothing to download by hand and no tokens to copy around.
+
+## The easy way — "Add host"
+
+1. In the dashboard, click **＋ Add host** (top bar).
+2. Copy the one-liner for the machine's OS.
+3. Run it on that machine.
+
+The commands come pre-filled with your hub's address and enroll token:
+
+**Linux — server / headless**
+```bash
+curl -fsSL "http://<hub-ip>:8765/install.sh?token=<enroll>" | sudo sh
+```
+
+**Linux — desktop** (adds screen sharing; no sudo — runs in your session)
+```bash
+curl -fsSL "http://<hub-ip>:8765/install.sh?token=<enroll>&desktop=1" | sh
+```
+
+**Windows** (PowerShell, as the console user)
+```powershell
+iwr -useb "http://<hub-ip>:8765/install.ps1?token=<enroll>" | iex
+```
+
+The script downloads the agent **from your hub**, installs it as a service (or a
+per-user login task on Windows), and connects it. The host appears on the
+dashboard within a few seconds.
+
+## Headless vs. desktop
+
+| | Headless / server | Desktop |
+|---|---|---|
+| Install | `sudo sh` (system service) | `&desktop=1`, no sudo (user session) |
+| Metrics, terminal, exec, scripts | ✅ | ✅ |
+| **Screen sharing (Remote)** | ❌ (no display) | ✅ |
+
+A headless host shows up as monitor-only — the **Remote** button is disabled
+because there's no graphical session to stream.
+
+## Manual install
+
+If you'd rather not pipe a script, grab the agent from a release (or
+`/download/agent`) and run it directly:
+
+```bash
+autormm-agent --server http://<hub-ip>:8765 --token <enroll> --tags web,prod
+```
+
+Handy flags: `--id` (stable name, defaults to hostname), `--tags`,
+`--allow-exec=false` (disable remote command/terminal on this host),
+`--insecure` (skip TLS verify for self-signed certs).
+
+## Turning a host off
+
+Stop and remove the agent service on the host:
+
+```bash
+sudo systemctl disable --now autormm-agent      # headless
+systemctl --user disable --now autormm-agent    # desktop
+```
+
+It will show as **offline** on the dashboard.

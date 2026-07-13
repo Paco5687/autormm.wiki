@@ -1,0 +1,47 @@
+# Dashboard Guide
+
+The dashboard at `http://<hub-ip>:8765` is your main interface — and your
+client. Screen sharing and terminals run right in the browser.
+
+## Signing in
+
+Click the **🔑** icon and paste the **admin token** (printed by the hub on first
+run, or in `~/.config/autormm/server.env`). It's stored in your browser so you
+only do this once per browser.
+
+## The host grid
+
+Each host is a card showing:
+
+- **Status dot** — green (online) or red (offline).
+- **CPU / memory bars** and a CPU **sparkline**.
+- **Alert chips** — e.g. `high CPU`, `disk / almost full`, `offline`.
+- **Terminal** and **Remote** buttons (enabled when available for that host).
+
+The header shows how many hosts are online and a **⚠ alerts** badge when
+something is firing.
+
+## Host detail
+
+**Click a card** to open its detail view:
+
+- **Time-series graphs** — CPU, memory, disk, and network over a selectable
+  range (1h / 6h / 24h / 7d). Requires the history DB (on by default).
+- **Top processes** — by CPU / memory.
+- **Software inventory** — click *Load software inventory* to list installed
+  packages (dpkg/rpm on Linux, installed programs on Windows, brew on macOS)
+  with a filter box.
+- **Terminal** and **Remote** buttons for that host.
+
+## Top-bar actions
+
+| Button | What it does |
+|--------|--------------|
+| **＋ Add host** | Copy-paste install commands per OS — see [Onboarding Hosts](Onboarding-Hosts) |
+| **📜 Scripts** | Manage, run, and schedule scripts — see [Scripts & Scheduling](Scripts-and-Scheduling) |
+| **🔑** | Set / change your access token |
+
+## Remoting into a host
+
+- **Terminal** → a full shell in the browser (see [Terminal & Remote Desktop](Terminal-and-Remote-Desktop)).
+- **Remote** → the host's live screen with mouse + keyboard (desktop hosts only).
