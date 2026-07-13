@@ -40,6 +40,11 @@ in the foreground to watch it connect:
 ```powershell
 & "$env:LOCALAPPDATA\autormm\autormm-agent-tray.exe" -server http://<hub-ip>:8765 -token <enroll>
 ```
+Right-click the tray icon for **Refresh status** (reconnect now) and **Update to
+latest** (pull the current agent from the hub and restart). The agent also
+**auto-updates at logon** to match the hub's version, so hosts stay current
+without re-running the install command.
+
 To remove it: delete the `autormm-agent` value under
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` and end the
 `autormm-agent-tray` process (there is no Quit in the tray by design).
