@@ -8,6 +8,16 @@ To reach your lab from outside your network, put a zero-trust overlay in front
 of it rather than opening a port. autormm is plain HTTP/WebSocket on a port, so
 it works with all of these out of the box — no special configuration.
 
+## Safe by default
+
+The hub **refuses to start if you bind it to a public IP** — it grants
+root-equivalent control of every host, so this must never be an accident. If it
+listens on all interfaces (`0.0.0.0`, the default) and the box has a public IP,
+it logs a warning to make sure that port is firewalled. To deliberately bind a
+public address anyway (strongly discouraged), pass `-allow-public-bind` (or set
+`AUTORMM_ALLOW_PUBLIC_BIND=1`). The right way to reach the hub from outside your
+network is a zero-trust overlay:
+
 ## Twingate
 
 1. Deploy a Twingate Connector inside your network (if you don't have one).
