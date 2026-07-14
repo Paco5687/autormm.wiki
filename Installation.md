@@ -54,12 +54,16 @@ Browse to `http://<hub-ip>:8765`. Sign in with the **admin token** (click 🔑 �
 *Use an access token*) — or, better, create a **login account** (below) and sign
 in with a username + password. See the [Dashboard Guide](Dashboard-Guide).
 
-## Login accounts (recommended)
+## Login accounts
 
-The one-time admin token is fine to bootstrap, but for day-to-day access create
-password logins — passwords are stored as **argon2id** hashes in
-`~/.config/autormm/admins.json`, and a successful login issues a signed
-12-hour session token:
+On a **fresh hub** the dashboard greets you with a **"Set up autormm"** screen —
+create your first admin account (username + password) right there. After that
+you sign in with those credentials. Passwords are stored as **argon2id** hashes
+in `~/.config/autormm/admins.json`; a successful login issues a signed 12-hour
+session token.
+
+Manage accounts from the hub with the CLI (changes apply immediately, no
+restart):
 
 ```bash
 autormm-server admin add alice     # prompts for a password (min 8 chars)
@@ -67,9 +71,15 @@ autormm-server admin list
 autormm-server admin rm alice
 ```
 
-Once any account exists, the dashboard shows a username/password form. The admin
-token keeps working (for the CLI and as a fallback), so guard it. Changes take
-effect immediately — no restart needed.
+The admin token keeps working (for the CLI and as a login fallback via *Use an
+access token*), so guard it.
+
+### Forgot your password?
+
+If you've lost both the password and the admin token, recovery requires access
+to the hub. Run **`autormm-server reset`** there — it wipes all accounts and
+**rotates the enrollment token**, so **every host must be re-added** afterwards.
+Then reload the dashboard and set up a new account.
 
 ## Where should the hub live on the network?
 

@@ -43,6 +43,14 @@ It starts on **All** (every display side by side); click **Display 1**,
 **Display 2**, … to isolate one (the primary is marked ★). You can switch live
 during the session.
 
+### On-screen keyboard (touch devices)
+
+Remoting from a phone or tablet? The remote screen is a canvas, so tapping it
+won't raise your device's keyboard. Tap the **⌨** button in the viewer bar to
+pop it up; what you type is sent to the host (Enter/Backspace/arrows included).
+Typed text uses Unicode injection — built in on Windows; on Linux hosts install
+**xdotool** for it (`apt install xdotool`).
+
 ### Display resolution
 
 The viewer bar has a resolution dropdown (next to the display picker) listing the
