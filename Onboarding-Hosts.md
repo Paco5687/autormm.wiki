@@ -50,9 +50,15 @@ Agents **auto-update to match the hub** — on Windows via the tray, on Linux vi
 the systemd service (it downloads the new binary and exits; systemd relaunches
 it). Each update is validated first: the downloaded binary must be the right
 size, a real executable, and report the hub's exact version when run, or it's
-rejected and the current agent keeps running. So to roll out an upgrade, just
-update the hub — the fleet follows within a few hours (or force one host now
-from the Windows tray → **Update to latest**).
+rejected and the current agent keeps running.
+
+**Update the whole fleet from the dashboard:** click the **⟳** button in the top
+bar → **Check for updates**. If a newer hub release exists, **Update hub**
+downloads it from GitHub, verifies its checksum + smoke-tests it, then swaps and
+restarts. **Push update to all hosts** tells every online agent to check and
+update immediately (instead of waiting for their periodic check). Agents also
+follow on their own within a few hours, or force one from the Windows tray →
+**Update to latest**.
 
 ## Manual install
 
