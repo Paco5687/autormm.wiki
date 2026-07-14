@@ -76,10 +76,15 @@ access token*), so guard it.
 
 ### Forgot your password?
 
-If you've lost both the password and the admin token, recovery requires access
-to the hub. Run **`autormm-server reset`** there — it wipes all accounts and
-**rotates the enrollment token**, so **every host must be re-added** afterwards.
-Then reload the dashboard and set up a new account.
+- **Still have the admin token?** Sign in with it (*Use an access token*), then
+  open **👤 Accounts** and set a new password. No reset, nothing to re-enroll.
+  (You can also `autormm-server admin add <you>` on the hub.)
+- **Lost the token too?** Only then run **`autormm-server reset`** on the hub —
+  it wipes all accounts and **rotates the enrollment token**, so **every host
+  must be re-added**. A last resort.
+
+Signed-in admins can manage accounts (add / change password / remove) any time
+from **👤 Accounts** in the dashboard.
 
 ## Where should the hub live on the network?
 
