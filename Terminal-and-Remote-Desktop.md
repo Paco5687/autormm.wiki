@@ -46,10 +46,10 @@ during the session.
 ### On-screen keyboard (touch devices)
 
 Remoting from a phone or tablet? The remote screen is a canvas, so tapping it
-won't raise your device's keyboard. Tap the **⌨** button in the viewer bar to
-pop it up; what you type is sent to the host (Enter/Backspace/arrows included).
-Typed text uses Unicode injection — built in on Windows; on Linux hosts install
-**xdotool** for it (`apt install xdotool`).
+won't raise your device's keyboard. Tap the **⌨** button in the viewer bar — an
+input bar appears (and your device keyboard pops up); what you type there is sent
+to the host, Enter/Backspace/arrows included. Typed text uses Unicode injection,
+built in on both Windows and Linux (X11) — no extra packages needed.
 
 ### Display resolution
 
