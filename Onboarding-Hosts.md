@@ -33,6 +33,22 @@ per-user registry Run key — no admin, no scheduled task. On Linux the script
 installs a systemd service. Either way the host appears on the dashboard within
 a few seconds.
 
+## Windows: elevated actions (optional)
+
+The Windows tray agent runs as the logged-in user, so it can't stop system
+services, install Windows Updates, or run admin commands. To enable those,
+install the **elevated helper** — a one-time step in an **administrator**
+PowerShell (copy the command from **Add host → Windows elevated helper**):
+
+```powershell
+iwr -useb "http://<hub-ip>:8765/install-elevated.ps1?token=<enroll>" | iex
+```
+
+It installs a small **LocalSystem Windows service** alongside the tray. The hub
+then routes privileged work (service control, elevated commands) through it as
+SYSTEM, while the tray keeps doing screen/input/terminal. The host detail panel
+shows **Admin helper: installed ✓** once it's attached.
+
 ## Headless vs. desktop
 
 | | Headless / server | Desktop |
