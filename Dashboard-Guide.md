@@ -32,6 +32,10 @@ something is firing.
 - **Top processes** — by CPU / memory, each with **⟳ restart** (stop and
   relaunch it with the same command line — best-effort; service-managed
   processes are better handled with the service controls) and **✕ force-kill**.
+- **Patches** (Linux hosts) — **Check for updates** (counts available + security
+  updates and whether a reboot is pending), **Install updates** (apt/dnf
+  upgrade), and **Reboot**. Windows patching is coming once the agent can run
+  elevated.
 - **Service control** — enter a service name and **Start / Stop / Restart**
   (`systemctl` on Linux, `Start/Stop/Restart-Service` on Windows). On Linux
   headless hosts the agent is root, so this just works; on Windows the agent
