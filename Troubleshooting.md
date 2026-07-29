@@ -70,6 +70,26 @@ Check on it with `Get-Service autormm-elevated`. It's a separate connection from
 the tray, so screen sharing and terminals keep working through the tray agent
 either way.
 
+## Windows updates won't install
+
+**"install the elevated helper to apply updates"** — Windows Update runs through
+the OS's own update agent, which needs SYSTEM. *Checking* for updates works with
+the ordinary tray agent; installing needs the
+[elevated helper](Onboarding-Hosts#windows-elevated-actions-optional).
+
+Other things worth knowing:
+
+- **Driver updates are skipped on purpose.** Only software updates are offered
+  and installed, so the count here can be lower than what the Settings app
+  shows. A driver pushed to a machine nobody is sitting at can strand it.
+- **`install failed: ... 0x80240016`** means another update install is already
+  running (often Windows' own scheduled one). Wait and retry.
+- **It takes a long time.** A Windows install can run past 30 minutes; the hub
+  allows up to an hour. Leave the dashboard tab open — the result appears when
+  the host finishes.
+- Agents older than **v0.5.18** cap any command at 10 minutes, so a long install
+  on a stale agent gets cut off. Let the host self-update first.
+
 ## The remote mouse gets stuck or starts dragging on its own
 
 Fixed in **v0.5.17**. Releasing a mouse button outside the remote view (over the

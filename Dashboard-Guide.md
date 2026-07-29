@@ -37,9 +37,14 @@ something is firing.
 - **Top processes** — by CPU / memory, each with **⟳ restart** (stop and
   relaunch it with the same command line — best-effort; service-managed
   processes are better handled with the service controls) and **✕ force-kill**.
-- **Patches** (Linux hosts) — **Check for updates** (counts available + security
-  updates and whether a reboot is pending), **Install updates** (apt/dnf
-  upgrade), and **Reboot**. Windows Update support is still in progress.
+- **Patches** — **Check for updates** (counts available + security updates and
+  whether a reboot is pending), **Install updates**, and **Reboot**. Uses
+  `apt`/`dnf` on Linux and the built-in Windows Update agent on Windows (no
+  extra PowerShell module to install). Windows hosts need the **elevated
+  helper** to install — checking works without it. Only **software** updates are
+  installed; driver updates are left to whoever is sitting at the machine, since
+  a bad remote driver push can strand a host. A Windows install can run for
+  30+ minutes; leave the tab open.
 - **Service control** — enter a service name and **Start / Stop / Restart**
   (`systemctl` on Linux, `Start/Stop/Restart-Service` on Windows). On Linux
   headless hosts the agent is root, so this just works. On Windows the tray
