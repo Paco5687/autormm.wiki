@@ -23,6 +23,34 @@ installed as a system service instead of the `&desktop=1` desktop variant).
 Screen sharing needs a desktop agent. Terminal, metrics, exec, and scripts still
 work.
 
+## Remote desktop is black on a locked Windows host
+
+**This is a real limitation, not a bug.** When Windows is locked (or sitting at
+the sign-in screen, or showing a UAC prompt) it switches to a separate *secure
+desktop* called `Winlogon`. The agent runs in the user's session on the
+`Default` desktop and is denied access to that one, so there is nothing for it
+to capture.
+
+From **v0.5.19** the viewer says so with an on-screen banner instead of showing
+a black canvas, and the picture comes back on its own once someone signs in —
+the session stays connected the whole time.
+
+To get in, sign in at the machine. Capturing the lock screen itself needs a
+SYSTEM service that launches a capture process onto the active input desktop
+(how commercial RDP/VNC tools do it) — that's tracked as a follow-up to the
+elevated helper.
+
+## Remote is greyed out while the host shows as online
+
+If a Windows host has the **elevated helper** installed, it stays online through
+a logoff or reboot — the SYSTEM service is still connected even with nobody
+signed in. Screen sharing needs the user-session agent, so **Remote** is
+correctly disabled until someone logs in. Terminal, exec, services, and patching
+keep working meanwhile.
+
+(Before v0.5.19 the button stayed enabled in this state and opened a black
+screen.)
+
 ## Remote desktop is black / doesn't update
 
 - Linux screen capture is **X11-only** — use Xorg or Xwayland, not native
