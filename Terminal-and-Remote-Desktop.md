@@ -29,7 +29,11 @@ The host's live screen with mouse and keyboard control.
   in a new tab.
 - The agent captures the screen and streams changed tiles; your clicks and
   keystrokes are sent back.
-- Use the quality slider and the **Ctrl+Alt+Del** button in the viewer bar.
+- The viewer bar (always visible along the top) has the display picker,
+  resolution controls, codec toggle, a **quality** slider, the **⌨** on-screen
+  keyboard, and **Task Mgr** — which sends Ctrl+Shift+Esc to open Task Manager
+  on the host. (Ctrl+Alt+Del itself can't be injected: Windows reserves it as a
+  secure-attention sequence that no application can synthesise.)
 
 **Requirements:** the target must be a **desktop** host (installed with the
 `&desktop=1` command) with a graphical session. Headless servers have the Remote
@@ -59,6 +63,11 @@ resolution live — handy for dropping a 4K workstation to 1080p for a larger,
 smoother remote view. It targets the selected display; when viewing **All** on a
 multi-monitor host it's hidden (there's no single resolution for the union).
 Needs `xrandr` on Linux hosts; Windows is built in.
+
+**Fit** picks the mode that best matches your current browser window, so the
+remote desktop fills the view without scaling blur. Tick **auto** next to it to
+do that automatically on every connect — the setting is remembered **per host**
+(off by default), since you won't want it on a machine someone is sitting at.
 
 ### Remote cursor
 

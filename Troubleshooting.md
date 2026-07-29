@@ -54,6 +54,34 @@ Older builds (≤ v0.4.0) used a scheduled task and could fail with
 `The parameter is incorrect` (0x80070057, a bare-username bug). Update the hub
 to v0.4.1+ to switch to the no-admin tray installer.
 
+## Service control fails on a Windows host
+
+The tray agent runs as the logged-in user, which can't stop or start system
+services. Install the **elevated helper** once from an *administrator*
+PowerShell — the command is in **＋ Add host → Windows elevated helper** — and
+the hub will route admin actions to it as SYSTEM:
+
+```powershell
+iwr -useb "http://<hub-ip>:8765/install-elevated.ps1?token=<enroll>" | iex
+```
+
+The host detail panel shows **Admin helper: installed ✓** once it's attached.
+Check on it with `Get-Service autormm-elevated`. It's a separate connection from
+the tray, so screen sharing and terminals keep working through the tray agent
+either way.
+
+## The remote mouse gets stuck or starts dragging on its own
+
+Fixed in **v0.5.17**. Releasing a mouse button outside the remote view (over the
+viewer's top bar, or outside the browser) used to leave the button held down on
+the host, turning every later move into a drag — and dragging into the top edge
+snaps windows on Windows.
+
+The fix ships in the hub's web assets, so update the hub and then **hard-refresh
+the viewer tab** (Ctrl+Shift+R) to drop the cached copy. Agents don't need to
+update for this one. If a host is still mid-drag, one click inside the remote
+view releases it.
+
 ## No H.264 toggle in the remote viewer
 
 The **JPEG-tile / H.264** toggle only appears when both ends can do H.264:
@@ -80,7 +108,14 @@ for one-off commands).
 - From outside your LAN, you need a zero-trust overlay or VPN — see
   [Remote Access](Remote-Access). Don't port-forward it to the internet.
 
-## Resetting the admin token
+## Locked out / resetting credentials
 
-Stop the hub, edit `~/.config/autormm/autormm.json` (or the env file), and
-restart. Agents keep working as long as the **enroll** token is unchanged.
+- **Forgot your password, still have the admin token?** Sign in with **🔑 → Use
+  an access token**, then open **👤 Accounts** and set a new password. Nothing
+  is wiped and no host has to be re-enrolled.
+- **Rotating the admin token:** stop the hub, edit
+  `~/.config/autormm/autormm.json` (or the env file), and restart. Agents keep
+  working as long as the **enroll** token is unchanged.
+- **Lost both?** Only then run `autormm-server reset` on the hub. It wipes all
+  accounts **and rotates the enroll token, so every host must be re-added** — a
+  genuine last resort.

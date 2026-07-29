@@ -5,9 +5,14 @@ client. Screen sharing and terminals run right in the browser.
 
 ## Signing in
 
-Click the **🔑** icon and paste the **admin token** (printed by the hub on first
-run, or in `~/.config/autormm/server.env`). It's stored in your browser so you
-only do this once per browser.
+A **fresh hub** shows a setup screen — create your admin username and password
+and you're in. After that, sign in with those credentials; a login lasts 12
+hours.
+
+You can also sign in with the **admin token** (printed by the hub on first run,
+or in `~/.config/autormm/server.env`) via **🔑 → Use an access token**. That's
+the fallback if you forget your password — see
+[Installation](Installation#forgot-your-password).
 
 ## The host grid
 
@@ -34,13 +39,14 @@ something is firing.
   processes are better handled with the service controls) and **✕ force-kill**.
 - **Patches** (Linux hosts) — **Check for updates** (counts available + security
   updates and whether a reboot is pending), **Install updates** (apt/dnf
-  upgrade), and **Reboot**. Windows patching is coming once the agent can run
-  elevated.
+  upgrade), and **Reboot**. Windows Update support is still in progress.
 - **Service control** — enter a service name and **Start / Stop / Restart**
   (`systemctl` on Linux, `Start/Stop/Restart-Service` on Windows). On Linux
-  headless hosts the agent is root, so this just works; on Windows the agent
-  runs as the logged-in user, so controlling most services needs the host's
-  service permissions (an unelevated agent can't stop system services).
+  headless hosts the agent is root, so this just works. On Windows the tray
+  agent runs as the logged-in user and can't stop system services — install the
+  **elevated helper** (see [Onboarding Hosts](Onboarding-Hosts#windows-elevated-actions-optional))
+  and the hub routes these actions to it as SYSTEM. The detail panel shows
+  **Admin helper: installed ✓** when it's attached.
 - **Software inventory** — click *Load software inventory* to list installed
   packages (dpkg/rpm on Linux, installed programs on Windows, brew on macOS)
   with a filter box.
@@ -52,7 +58,17 @@ something is firing.
 |--------|--------------|
 | **＋ Add host** | Copy-paste install commands per OS — see [Onboarding Hosts](Onboarding-Hosts) |
 | **📜 Scripts** | Manage, run, and schedule scripts — see [Scripts & Scheduling](Scripts-and-Scheduling) |
+| **⟳ Updates** | Check for a newer release, **update the hub** in place, and **push updates to all hosts** |
+| **👤 Accounts** | Add an account, change a password, or remove one |
 | **🔑** | Set / change your access token |
+
+### Updates
+
+**⟳ → Check for updates** asks GitHub for the latest release. If one exists,
+**Update hub** downloads it, verifies its checksum, smoke-tests the binary, then
+swaps it in and restarts — the dashboard reconnects on its own and you stay
+signed in. **Push update to all hosts** tells every online agent to update now
+rather than waiting for its periodic check.
 
 ## Remoting into a host
 
