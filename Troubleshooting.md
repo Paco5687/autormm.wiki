@@ -25,20 +25,30 @@ work.
 
 ## Remote desktop is black on a locked Windows host
 
-**This is a real limitation, not a bug.** When Windows is locked (or sitting at
-the sign-in screen, or showing a UAC prompt) it switches to a separate *secure
-desktop* called `Winlogon`. The agent runs in the user's session on the
-`Default` desktop and is denied access to that one, so there is nothing for it
-to capture.
+When Windows is locked (or at the sign-in screen, or showing a UAC prompt) it
+switches to a separate *secure desktop* called `Winlogon`. An ordinary
+user-session agent runs on the `Default` desktop and is denied access to that
+one, so it captures nothing.
 
-From **v0.5.19** the viewer says so with an on-screen banner instead of showing
-a black canvas, and the picture comes back on its own once someone signs in —
-the session stays connected the whole time.
+**Install the elevated helper (v0.5.20+) to fix this.** From an administrator
+PowerShell, run the **Add host → Windows elevated helper** command. As well as
+enabling admin actions, the helper now launches a SYSTEM **console worker** into
+the active session that follows whichever desktop has input — including the
+secure one. Remote desktop then works through a lock screen, the sign-in screen,
+and UAC prompts, and you can type your password to sign in remotely. The host
+detail panel shows **Lock screen: capturable ✓** once the worker is attached.
 
-To get in, sign in at the machine. Capturing the lock screen itself needs a
-SYSTEM service that launches a capture process onto the active input desktop
-(how commercial RDP/VNC tools do it) — that's tracked as a follow-up to the
-elevated helper.
+Without the helper, the viewer shows a banner explaining the host is locked
+(rather than a black canvas), and the picture returns on its own when someone
+signs in at the machine.
+
+Notes:
+- The worker runs as **SYSTEM**, so clipboard sync and a few user-context
+  details can differ from a normal signed-in session.
+- It relaunches automatically across sign-out, reboot, and fast user switching.
+- If **Lock screen** never shows *capturable* on a host with the helper
+  installed, check `%LOCALAPPDATA%\autormm\agent.log` on the service side for
+  `console worker:` lines.
 
 ## Remote is greyed out while the host shows as online
 

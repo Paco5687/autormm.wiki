@@ -45,9 +45,15 @@ iwr -useb "http://<hub-ip>:8765/install-elevated.ps1?token=<enroll>" | iex
 ```
 
 It installs a small **LocalSystem Windows service** alongside the tray. The hub
-then routes privileged work (service control, elevated commands) through it as
-SYSTEM, while the tray keeps doing screen/input/terminal. The host detail panel
-shows **Admin helper: installed ✓** once it's attached.
+then routes privileged work (service control, elevated commands, Windows Update)
+through it as SYSTEM. The host detail panel shows **Admin helper: installed ✓**
+once it's attached.
+
+The helper also launches a **console worker** into the active session so remote
+desktop keeps working through the **lock screen, sign-in screen, and UAC
+prompts** — the ordinary tray agent can't see those. That means you can unlock
+or sign in to a machine remotely (handy for a headless VM you can't easily reach
+at the console). The panel shows **Lock screen: capturable ✓** when it's live.
 
 ## Headless vs. desktop
 
