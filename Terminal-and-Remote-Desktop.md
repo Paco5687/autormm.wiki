@@ -42,10 +42,14 @@ native Wayland isn't supported) and **GDI** on Windows.
 
 ### Multiple monitors
 
-If the host has more than one display, the viewer bar shows a display picker.
-It starts on **All** (every display side by side); click **Display 1**,
-**Display 2**, … to isolate one (the primary is marked ★). You can switch live
+If the host has more than one display, the viewer bar shows a display picker:
+**Display 1**, **Display 2**, … (the primary is marked ★). You can switch live
 during the session.
+
+**One display is streamed at a time.** Capturing every monitor as a single frame
+was offered previously and removed: two 4K panels is a ~21-megapixel frame per
+update, which is far too much to encode and ship smoothly. Switching is instant,
+so use the picker to move between them.
 
 ### On-screen keyboard (touch devices)
 
@@ -60,8 +64,7 @@ built in on both Windows and Linux (X11) — no extra packages needed.
 The viewer bar has a resolution dropdown (next to the display picker) listing the
 modes the host reports for the active display. Pick one to change the host's
 resolution live — handy for dropping a 4K workstation to 1080p for a larger,
-smoother remote view. It targets the selected display; when viewing **All** on a
-multi-monitor host it's hidden (there's no single resolution for the union).
+smoother remote view. It targets whichever display is currently selected.
 Needs `xrandr` on Linux hosts; Windows is built in.
 
 **Fit** picks the mode that best matches your current browser window, so the
