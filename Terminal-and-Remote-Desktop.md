@@ -68,9 +68,13 @@ smoother remote view. It targets whichever display is currently selected.
 Needs `xrandr` on Linux hosts; Windows is built in.
 
 **Fit** picks the mode that best matches your current browser window, so the
-remote desktop fills the view without scaling blur. Tick **auto** next to it to
-do that automatically on every connect — the setting is remembered **per host**
-(off by default), since you won't want it on a machine someone is sitting at.
+remote desktop fills the view without scaling blur. If the host is already at
+the best mode the status pill says so rather than appearing to do nothing.
+
+Tick **auto** next to it to fit on connect **and re-fit whenever you resize the
+browser window** (debounced, so dragging an edge doesn't thrash the display).
+The setting is remembered **per host** and is off by default, since you won't
+want it changing resolution on a machine someone is sitting at.
 
 ### Remote cursor
 
