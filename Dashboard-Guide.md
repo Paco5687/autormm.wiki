@@ -14,6 +14,28 @@ or in `~/.config/autormm/server.env`) via **🔑 → Use an access token**. That
 the fallback if you forget your password — see
 [Installation](Installation#forgot-your-password).
 
+## Install it as an app (PWA)
+
+The dashboard is installable, which is mainly worth doing on a laptop or tablet
+where browser chrome eats real estate. In Chrome/Edge use the install icon in
+the address bar (or **⋮ → Install**); on iOS Safari use **Share → Add to Home
+Screen**.
+
+**This needs a secure context** — `https://…` or `localhost`. Browsers refuse to
+install a PWA served over a plain-http LAN address, so if you reach the hub at
+`http://10.0.0.5:8765` the option will not appear. Putting the hub behind your
+zero-trust overlay or a TLS reverse proxy is what unlocks it; see
+[Remote Access](Remote-Access).
+
+Once installed, opening **Remote** behaves differently on purpose: instead of
+spawning a browser window with its own toolbars, the viewer takes over the app
+window and goes **fullscreen**, so the remote desktop gets the entire screen.
+**✕** in the viewer bar returns to the dashboard. The **⛶** button toggles
+fullscreen manually and works in an ordinary browser tab too.
+
+Nothing is cached offline: the hub updates itself often, and a cached copy of
+the dashboard would strand you on an old build.
+
 ## The host grid
 
 Each host is a card showing:
