@@ -53,11 +53,27 @@ so use the picker to move between them.
 
 ### Touch gestures
 
-- **Tap** — click.
-- **Two-finger drag** — scroll, the same gesture as a trackpad, since a touch
-  device has no wheel. Drag up to scroll down.
-- **Tapping the screen dismisses the on-screen keyboard**, so the input never
-  sits focused in the background where the OS would keep re-raising it.
+A touch device has no buttons and no wheel, so the whole mouse comes from
+gestures:
+
+| Gesture | Does |
+|---|---|
+| **Tap** | Left click |
+| **Double tap** | **Right click** (opens the context menu) |
+| **Press and hold, then move** | Grab and drag — this is how you move windows |
+| **One-finger drag** | Move the pointer without pressing anything |
+| **Two-finger drag** | Scroll (drag up to scroll down) |
+
+Press-and-hold gives a short vibration on devices that support it, so you know
+the grab took before you start moving.
+
+**Note:** because a double tap is a right click, you cannot double-*click* from
+touch — so opening desktop icons that need one is awkward. Use the context menu
+(**Open**) instead. If you would rather have double-click back, right-click can
+move to a two-finger tap instead; ask and it is a one-line change.
+
+**Tapping the screen also dismisses the on-screen keyboard**, so the input never
+sits focused in the background where the OS would keep re-raising it.
 
 ### On-screen keyboard (touch devices)
 
