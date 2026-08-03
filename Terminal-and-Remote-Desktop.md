@@ -96,15 +96,24 @@ The default codec is **JPEG tile-deltas**, which works everywhere. For smoother
 motion and lower bandwidth on video, the viewer bar offers a **JPEG-tile /
 H.264** toggle — but only when **both** ends support it:
 
-- the **host** has `ffmpeg` (with libx264) on its `PATH` — the encoder
-  (`winget install Gyan.FFmpeg` on Windows, `apt install ffmpeg` on Linux; then
-  restart the agent so it picks up the new `PATH`);
+- the **host** has `ffmpeg` (with libx264). The easiest way is the dashboard:
+  **⟳ → Install H.264 encoder on all hosts** downloads it onto every online
+  streaming host in one click (~30 MB each). No agent restart is needed — the
+  next remote session picks it up. You can also install it yourself
+  (`apt install ffmpeg`, or any ffmpeg on `PATH`); the agent additionally looks
+  for one sitting beside its own binary;
 - your **browser** supports WebCodecs (Chrome or Edge).
 
 If neither condition is met, no toggle appears and you stay on JPEG. If H.264 is
 selected but the browser can't decode the stream, the viewer **automatically
 falls back to JPEG-tile** — the remote desktop never breaks. H.264 is currently
 experimental; JPEG-tile remains the default at every connect.
+
+**Why it is not bundled:** an ffmpeg built with libx264 is GPL, and shipping it
+inside these MIT binaries would impose that licence on them. So the hub fetches
+it from upstream onto your own machines instead. Point `-ffmpeg-url` (or
+`AUTORMM_FFMPEG_URL`) at a pinned build or an internal mirror if you would
+rather not fetch from the public default.
 
 ### Clipboard (copy/paste)
 
