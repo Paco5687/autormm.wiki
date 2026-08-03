@@ -51,6 +51,14 @@ was offered previously and removed: two 4K panels is a ~21-megapixel frame per
 update, which is far too much to encode and ship smoothly. Switching is instant,
 so use the picker to move between them.
 
+### Touch gestures
+
+- **Tap** — click.
+- **Two-finger drag** — scroll, the same gesture as a trackpad, since a touch
+  device has no wheel. Drag up to scroll down.
+- **Tapping the screen dismisses the on-screen keyboard**, so the input never
+  sits focused in the background where the OS would keep re-raising it.
+
 ### On-screen keyboard (touch devices)
 
 Remoting from a phone or tablet? The remote screen is a canvas, so tapping it
