@@ -91,6 +91,17 @@ resolution live — handy for dropping a 4K workstation to 1080p for a larger,
 smoother remote view. It targets whichever display is currently selected.
 Needs `xrandr` on Linux hosts; Windows is built in.
 
+**The host goes back to its original resolution when you disconnect.** Anything
+a session changes — by hand, with **Fit**, or by auto-fit — is restored on
+disconnect, so shrinking a 4K workstation to suit a phone does not leave it that
+way for whoever sits down at it next. What gets restored is the mode from before
+the session's *first* change, not any intermediate size you passed through.
+
+Two limits worth knowing: if the agent is killed outright (rather than the
+session ending) there is no chance to put it back, and if two people are
+remoted into the same host at once the second one's "original" is whatever the
+first had already set.
+
 **Fit** picks the mode that best matches your current browser window, so the
 remote desktop fills the view without scaling blur. If the host is already at
 the best mode the status pill says so rather than appearing to do nothing.
