@@ -33,6 +33,27 @@ per-user registry Run key — no admin, no scheduled task. On Linux the script
 installs a systemd service. Either way the host appears on the dashboard within
 a few seconds.
 
+**macOS** — run **without** sudo:
+```bash
+curl -fsSL "http://<hub-ip>:8765/install.sh?token=<enroll>&os=darwin" | sh
+```
+
+That installs a **LaunchAgent** in your login session (`~/Library/LaunchAgents`),
+not a system LaunchDaemon. That is deliberate: only a process inside your Aqua
+session can capture the screen or inject input on macOS, so a root daemon would
+have to be replaced later. It logs to `~/Library/Logs/autormm-agent.log`.
+
+Metrics, terminal, exec, software inventory (brew) and file transfer work
+immediately. Update *checks* work too; **installing** macOS updates needs root,
+which a LaunchAgent does not have — the panel says so rather than failing
+silently.
+
+To remove it:
+```bash
+launchctl bootout gui/$(id -u)/com.autormm.agent
+rm ~/Library/LaunchAgents/com.autormm.agent.plist ~/.local/bin/autormm-agent
+```
+
 ## Windows: elevated actions (optional)
 
 The Windows tray agent runs as the logged-in user, so it can't stop system
