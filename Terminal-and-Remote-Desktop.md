@@ -100,6 +100,17 @@ browser window** (debounced, so dragging an edge doesn't thrash the display).
 The setting is remembered **per host** and is off by default, since you won't
 want it changing resolution on a machine someone is sitting at.
 
+### Framerate
+
+Sessions run at **30 fps** by default (up to 60 if a client asks for it). That is
+affordable because capture is damage-driven: on Windows, DXGI reports which
+rectangles changed, and the encoder only examines those tiles instead of hashing
+the whole frame. At 4K a typing-sized change costs ~0.2 ms to encode rather than
+~23 ms — the difference between a framerate ceiling and none.
+
+Linux/X11 has no equivalent damage reporting, so it still scans the full frame
+and is correspondingly heavier at high resolutions.
+
 ### Remote cursor
 
 The host's mouse pointer is drawn as an overlay in the viewer. Screen capture
@@ -120,10 +131,11 @@ H.264** toggle — but only when **both** ends support it:
   for one sitting beside its own binary;
 - your **browser** supports WebCodecs (Chrome or Edge).
 
-If neither condition is met, no toggle appears and you stay on JPEG. If H.264 is
-selected but the browser can't decode the stream, the viewer **automatically
-falls back to JPEG-tile** — the remote desktop never breaks. H.264 is currently
-experimental; JPEG-tile remains the default at every connect.
+**H.264 is now chosen automatically** when both ends support it — the viewer
+advertises it, the hub negotiates it, and the toggle shows which one is live.
+If neither condition is met you stay on JPEG-tile, and if the browser fails to
+decode mid-stream the viewer **falls back to JPEG-tile automatically** — the
+remote desktop never breaks.
 
 **Why it is not bundled:** an ffmpeg built with libx264 is GPL, and shipping it
 inside these MIT binaries would impose that licence on them. So the hub fetches
