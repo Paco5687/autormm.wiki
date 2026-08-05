@@ -140,6 +140,31 @@ the viewer tab** (Ctrl+Shift+R) to drop the cached copy. Agents don't need to
 update for this one. If a host is still mid-drag, one click inside the remote
 view releases it.
 
+## The codec toggle is missing over plain http
+
+**WebCodecs needs a secure context.** Over `http://<hub-ip>:8765` the browser
+provides no `VideoDecoder` at all, so the viewer cannot offer H.264 and the
+session silently runs on JPEG-tile. Reach the hub over **https** and the toggle
+appears.
+
+This is worth knowing when comparing the two: an http session is not "the same
+but without TLS", it is a different codec. JPEG-tile sends tiny updates for
+small changes, so typing feels crisp, but it retransmits large areas when a
+whole window moves — which is why dragging windows is noticeably worse on it.
+
+## Remote desktop is smooth on a LAN but laggy over the internet
+
+Bandwidth, not the host. Check the host's CPU on its dashboard card first: if it
+is low (say under 20%) while the session feels slow, encoding is not the
+problem and sending *more* data will only make it worse — anything the link
+cannot carry simply queues, and queuing is latency.
+
+Two dials, in order of effect:
+
+1. **Fit to a smaller resolution.** Fewer pixels saves more than anything else.
+2. **Lower the quality slider.** It sets a constant-quality target and a
+   bandwidth ceiling; dropping it from 60 to 30 roughly halves the peak.
+
 ## No H.264 toggle in the remote viewer
 
 The **JPEG-tile / H.264** toggle only appears when both ends can do H.264:
