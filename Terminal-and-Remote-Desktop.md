@@ -111,6 +111,18 @@ browser window** (debounced, so dragging an edge doesn't thrash the display).
 The setting is remembered **per host** and is off by default, since you won't
 want it changing resolution on a machine someone is sitting at.
 
+### One session at a time
+
+A host serves **one screen session**. Opening Remote from somewhere else takes
+the host over, and the previous viewer says *taken over* rather than silently
+fighting for it — reload there to take it back.
+
+This is not just tidiness: every session is a full capture-and-encode pipeline,
+so a second one doubles the host's CPU and halves the bitrate each gets, usually
+for a picture nobody is watching (a tab left open, a phone still connected from
+this morning). Terminals and file transfers are unaffected — several of those at
+once are cheap and useful.
+
 ### Framerate
 
 Sessions run at **30 fps** by default (up to 60 if a client asks for it). That is
