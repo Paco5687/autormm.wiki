@@ -336,8 +336,13 @@ Put a **community string** in the ＋ Device form (usually `public`, and the por
 defaults to 161) and the hub polls the device on its normal check interval and
 shows what it reports:
 
-- **Switches and appliances** — how many interfaces are up out of the total,
-  and **PoE draw against the switch's budget** where it reports it (RFC 3621).
+- **Switches and appliances** — how many **physical ports** are up out of the
+  total. Physical only: a 24-port switch reports ninety-one interfaces once its
+  CPU interface and a link aggregate per port are counted, and a firewall adds
+  loopback and pflog. Counting them all reported "5 of 53 up" for a switch with
+  four things plugged into it. Also
+  and **PoE draw against the switch's budget** where it reports it (RFC 3621 —
+  note that UniFi switches do not, so their wattage is not read yet).
   A 250W switch quietly filling up is the failure that takes cameras and phones
   down one at a time, so that gets a bar and turns amber at 85%
 - **Access points** — how many wireless clients they are carrying. No standard
@@ -452,6 +457,12 @@ fleet CPU is a perfectly good use of a dashboard.
 Editing a device that has SNMP configured reveals a **Browse SNMP** section.
 Pick a subtree — system, printer, Host Resources, PoE, UPS, Ubiquiti — or type
 an OID, and it walks the device and shows what came back.
+
+**Map it** walks much further and reports *columns* rather than every value. A
+vendor subtree runs to thousands of entries, and a plain listing gives you the
+first four hundred — which is usually a table of interface indices and no help
+at all. The map shows each column once, with a count and a few sample values,
+which is what tells you where an undocumented reading lives.
 
 This is the tool for "the card shows nothing". It answers the only question that
 matters: did the device not reply, or did it reply with something the hub does
