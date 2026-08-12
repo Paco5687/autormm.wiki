@@ -229,9 +229,11 @@ app, and chasing it only risks wandering off to an identity provider.
 
 ## How the dashboard arranges itself
 
-Hosts take the flexible column and apps and devices stack in a sidebar beside
-them, two across. Below about 1180px the sidebar becomes full-width sections underneath, and
-on a phone everything is one column.
+Hosts and network devices take half the page each, and apps run full width
+underneath. Devices sit beside the hosts rather than in a sidebar strip because
+a device that reports SNMP readings draws several bars, and bars in a narrow
+column are decoration rather than measurement. Below about 1180px the two halves stack, and on a phone everything is one
+column.
 
 **The host grid picks a column count that fills its rows evenly.** An ordinary
 grid packs as many cards per row as fit and leaves the remainder on the last
@@ -350,16 +352,16 @@ under 10%, red for a UPS on battery or with a low battery, red for a device
 reporting every interface down, amber for a state table over 80% full and red
 over 90%, amber for a filesystem over 90% or memory over 95%.
 
-**A device that reports readings gets a bigger card**, with a bar per
+**A device that reports readings gets a taller card**, with a bar per
 percentage — CPU, memory, disk, state table, battery, each consumable — and a
 line underneath for the figures that are not percentages: load average, runtime
-remaining, interface counts, uptime. Those cards take two columns wherever the
-grid has more than one, because in a quarter of the page the bars are decoration
-rather than measurement.
+remaining, interface counts, uptime. Devices with nothing more to say than "it
+answered" stay a single compact row.
 
-Devices with nothing more to say than "it answered" stay a single compact row.
-Most of a homelab's devices are in that category, and giving them all the taller
-card would be a lot of white space to make one firewall look better.
+Every card is the same width, and **devices with readings are listed first** so
+that each row holds cards of the same shape. A grid stretches every card in a
+row to match the tallest, so mixing them would inflate a one-line device to the
+height of a firewall reporting four readings.
 
 Hovering any device still gives everything the poll returned.
 
