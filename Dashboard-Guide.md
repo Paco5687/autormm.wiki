@@ -298,6 +298,39 @@ when the MAC is nowhere to be found the device is reported **down**, never
 checked at its old address, because whatever answers there now is a different
 machine.
 
+## SNMP
+
+A TCP check can only say "something answered on port 443", which for a switch,
+a printer or a UPS is nearly no information — the switch is reachable while half
+its ports are down, the printer is reachable with no toner, and the UPS is
+reachable *precisely while* it is running the rack off its battery.
+
+Put a **community string** in the ＋ Device form (usually `public`, and the port
+defaults to 161) and the hub polls the device on its normal check interval and
+shows what it reports:
+
+- **Switches and appliances** — how many interfaces are up out of the total
+- **Printers** — the lowest consumable, shown figure-first as `8% Black Toner`
+  so the number survives when the name is truncated
+- **UPSes** — battery charge, and **ON BATTERY** when it is carrying the load
+- Anything else — system name and uptime
+
+Readings worth acting on are coloured: amber under 25% on a consumable, red
+under 10%, red for a UPS on battery or with a low battery, red for a device
+reporting every interface down.
+
+**v2c only, and read-only.** v3's user/auth/privacy setup is mostly not enabled
+on homelab gear, and writing to a device over a community string is not
+something this hub should be able to do at all. Polling is off unless a
+community string is set — it is a credential, however weak, and nothing should
+be sending one anywhere it was not told to.
+
+**A failed poll does not mark the device down.** The device answered its TCP
+check; it is SNMP that did not. The card keeps its last good reading and shows a
+⚠ beside the name with the reason in the tooltip — usually a wrong community
+string or SNMP not enabled on the device. The printer MIB's "will not say"
+values are reported as unknown rather than as 0%.
+
 Probes are **TCP, not ICMP**. Raw ping needs privileges the hub should not hold,
 and "port 443 answers" says more about a device than "it replies to ping".
 
