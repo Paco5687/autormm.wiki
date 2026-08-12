@@ -101,3 +101,358 @@ rather than waiting for its periodic check.
 
 - **Terminal** → a full shell in the browser (see [Terminal & Remote Desktop](Terminal-and-Remote-Desktop)).
 - **Remote** → the host's live screen with mouse + keyboard (desktop hosts only).
+
+## GPU utilisation and VRAM
+
+Hosts with an NVIDIA GPU get two extra bars on their card — **GPU** (core
+utilisation) and **VRAM** (memory in use, shown in bytes since that is the
+number you want when deciding whether a model fits). Hover either for the card's
+name, full memory figures and temperature. Machines with more than one card get
+a numbered pair of rows each.
+
+Hosts without a GPU show nothing at all: the agent omits the field entirely
+rather than reporting zeroes, so the cards stay uncluttered across a mixed
+fleet.
+
+**What counts as "has a GPU"** is whether `nvidia-smi` is on the host's PATH,
+which the NVIDIA driver installs — the CUDA toolkit is not required. Nothing is
+launched on hosts without it, so this costs nothing on the rest of the fleet. A
+machine that gains a GPU or a driver later starts reporting on its next sample
+without restarting the agent.
+
+Only NVIDIA is supported today; AMD and Intel report nothing.
+
+## Rebooting a host
+
+Open a host and use **Reboot** in the detail panel's action row. It asks for
+confirmation by hostname first — the card grid is a lot of near-identical tiles
+and restarting the wrong machine cannot be undone.
+
+- **Windows** gives whoever is signed in a **15-second warning** naming autormm
+  as the cause, so unsaved work has a chance.
+- **Linux and macOS** restart immediately.
+
+The request is routed through the **elevated helper** when one is installed. An
+ordinary user-session agent often is not permitted to reboot at all; when that
+happens the host says so and the dashboard reports *cannot reboot* rather than
+claiming success for something that did not happen. On Linux a desktop session
+is frequently allowed via polkit even unprivileged, so it is tried first.
+
+Every reboot is written to the hub's log as an `AUDIT reboot` line.
+
+(There is a second **Reboot** in the **Patches** row. That one is the same
+action but is only offered on platforms autormm can patch, and tells the user at
+the keyboard that it is finishing updates.)
+
+## Waking a host (Wake-on-LAN)
+
+An offline host's detail panel shows **Wake**. The hub asks every online agent
+on the target's LAN segment to broadcast the standard magic packet for it (and
+broadcasts once itself, which covers the case where the hub shares the
+segment). The MAC comes from what the host reported while it was last online,
+so a machine must have enrolled at least once before it can be woken.
+
+"Sent" is all Wake-on-LAN can ever confirm — the machine is off and cannot
+acknowledge anything. The real signal is the host's card going green a minute
+or so later.
+
+If it never comes up, the machine itself is almost always why:
+
+- **Wake-on-LAN must be enabled in the BIOS/UEFI** (often "Power On By
+  PCI-E/PCI" or "Wake on LAN").
+- **The NIC driver must allow it**: on Windows, Device Manager → the adapter →
+  Power Management → *Allow this device to wake the computer* + *Only allow a
+  magic packet*; on Linux, `ethtool eth0` should show `Wake-on: g` (set with
+  `ethtool -s eth0 wol g`).
+- **Windows fast startup** (hybrid shutdown) leaves some NICs in a state that
+  ignores wake packets after a full Shut Down. Disabling fast startup fixes it.
+- Wi-Fi adapters mostly cannot be woken; this is a wired-NIC feature.
+- The packet is a broadcast frame, so it does not cross routed segments — which
+  is why peers on the host's own LAN do the sending.
+
+## Drive health (S.M.A.R.T.)
+
+Hosts whose agent can read S.M.A.R.T. list every physical drive in the detail
+panel — model, health verdict, temperature, wear (NVMe) and power-on years — and
+a failing drive raises a red **`/dev/sdX failing`** chip on the card plus an
+alert notification, immediately and without a sustain window: sector counts do
+not come back down, and this is the alert that has to arrive while the data is
+still readable.
+
+**"Failing" deliberately distrusts the drive's own PASSED verdict.** Firmware
+routinely reports PASSED right up to the end; reallocated, pending or
+uncorrectable sectors (or NVMe media errors / a critical warning) fail the drive
+here regardless of what it claims about itself.
+
+Requirements, and why some hosts show nothing:
+
+- **smartmontools installed** (`smartctl` on PATH) — `apt install smartmontools`
+  or the Windows installer from smartmontools.org.
+- **Privilege to read drives**: the headless/system agent (root) can; a
+  user-session desktop agent generally cannot, and reports nothing rather than
+  guessing. Storage boxes run the system agent, which is where this matters.
+
+Drives are sampled every **ten minutes**, and queries use smartctl's standby
+mode so a **spun-down disk is never woken** for a health check — a sleeping
+drive keeps its last reading instead of flapping out of the list overnight.
+
+## Apps
+
+**＋ App** in the header adds anything self-hosted with a web interface —
+Jellyfin, Proxmox, a NAS, whatever you run. Name it, give it a URL, and it
+appears in an **Apps** strip with a reachability dot. Click the card to open it.
+
+**A full `https://` or `http://` URL is used exactly as written.** Give a bare
+hostname instead and the scheme is worked out: **https is tried first**, falling
+back to http, and the card links to whichever actually answered. That order
+matters — an app serving only https fails outright over http, while one serving
+only http usually redirects, so guessing https costs a retry at worst and
+guessing http can report a working app as down.
+
+Apps are checked over **HTTP**, not by opening a socket, because "the port is
+open" says very little about whether an application is actually serving. Two
+consequences worth knowing:
+
+- **Any answer counts as reachable**, including **401** and **403** — an app
+  behind a login is running and asking for credentials, and calling that "down"
+  would mark most of a homelab as broken. Only a connection that fails outright
+  means unreachable.
+- A response that is not a success shows its code, so **`HTTP 502`** on a green
+  card tells you the proxy is up and whatever sits behind it is not — which a
+  bare dot would hide.
+
+**Self-signed certificates are accepted.** They are the norm for self-hosted
+things, and refusing them would report every such app as down while proving
+nothing: this is a liveness check and none of what it receives is trusted or
+shown. Redirects are not followed either — a 302 to a login page is a healthy
+app, and chasing it only risks wandering off to an identity provider.
+
+## Network devices (agentless)
+
+**＋ Device** in the header monitors anything that cannot run an agent —
+switches, printers, appliances, the zero-trust connector. The hub probes each on
+an interval and shows it in a **Network devices** strip below the host grid,
+with alerting through the same notifier as hosts.
+
+Give it a hostname or IP; the port is optional. With no port the hub tries a
+handful of common ones (80, 443, 22, 9100, 445, 8006) and the first to **accept
+a connection** wins, which covers most management interfaces and printers
+without you looking anything up. A port that actively refuses does not end the
+scan — it proves the host is alive, but an https-only firewall refusing 80 is
+exactly the case where the interface is on a port further down the list.
+
+**When something shows unreachable, the card says why** — `refused`, `timed
+out`, `name not found`, `no route` — with the full error in its tooltip. Those
+mean different things: *refused* is a live host with nothing on that port (try a
+different one), *timed out* usually means a firewall in the way, and *name not
+found* is DNS. Remember the probe runs **from the hub**, so it has to be able to
+reach the device from where the hub sits — a device on a network the hub cannot
+route to will time out however reachable it is from your desk.
+
+**Click a device to open its control panel.** The hub works out the link by
+**asking the device**, not by reading its port number: once a device answers, it
+is fetched over https and over http, and the card links to whichever actually
+served. That matters because port numbers lie — an appliance serving TLS on 8080
+was previously linked over http and opened a blank page. Self-signed
+certificates are fine; they are the norm on appliances and are not verified.
+
+Ports that are not web interfaces (SSH, raw printing, SMB, RDP) give no link at
+all rather than opening a browser error, and their cards stay inert.
+
+Where the guess is wrong — a device that answers on one port but serves its
+interface on another, or needs a path — set the **control panel URL** when
+adding it and that is used verbatim.
+
+**A device on DHCP can be tracked by MAC instead of address.** Its IP is not a
+fact you can write down — the lease changes and the entry silently starts
+watching whoever inherited the address. Put its **MAC address** in the ＋ Device
+form (the hostname/IP field can then be left blank) and the hub finds it on the
+network each round and probes wherever it currently sits. The card's subtitle
+shows the address it was found at, so it doubles as "what IP did that thing get".
+
+This works because the hub shares a LAN with the device: its own ARP table
+already knows anything it has spoken to recently, and when a tracked MAC is
+missing the hub sweeps the local networks to provoke an entry. Two consequences
+worth knowing. It only sees devices on **networks the hub itself is on** — ARP
+does not cross a router, so a MAC on another VLAN cannot be found this way. And
+when the MAC is nowhere to be found the device is reported **down**, never
+checked at its old address, because whatever answers there now is a different
+machine.
+
+Probes are **TCP, not ICMP**. Raw ping needs privileges the hub should not hold,
+and "port 443 answers" says more about a device than "it replies to ping".
+
+**A refused connection counts as reachable.** Something answered — the host is
+up and simply not listening on that port. Only silence means gone. Without that
+distinction every wrong port guess would page you.
+
+## Fleet actions
+
+**⚡ Fleet** runs one operation across many hosts. Pick who — every online host,
+every host of one OS, everything carrying a tag, or a single machine — then
+what: check for updates, install updates, or reboot. The selector is resolved by
+the hub **at the moment you run it**, so a machine enrolled later is already
+covered without anyone revisiting a list.
+
+**Results are per host, failures first.** A fleet action that reported one
+verdict would hide the two machines that did not do it, so every host is named
+with its own output — including the host that could not get the dpkg lock, which
+is the one you actually needed to see.
+
+Only hosts that are online and allow commands can be targeted. Rebooting a
+selection asks first, because that is not something to discover you have done.
+
+## Activity (the audit trail)
+
+The **🕘** button lists every privileged act the hub has performed: sign-ins
+(including refused ones), shell commands with the command itself, reboots, fleet
+actions, and service or process control. Each row names who, what, which host,
+and the address they came from.
+
+Actions taken with the standing admin token are attributed to **"admin token"**
+rather than to a person, because that token does not identify one — putting a
+name there would be inventing it. Requests arriving through a reverse proxy use
+the forwarded address, so events are not all attributed to the proxy.
+
+This needs the hub started with `--db`; without one, events are still written to
+the hub's log but nothing is kept to browse.
+
+## Watched services
+
+A host's **Alerting** tab takes a comma-separated list of services to watch —
+`sshd, docker, plexmediaserver`. When one stops, it raises an alert like any
+threshold, and the line under the box shows what the hub last observed.
+
+States are polled from the hub about once a minute over the same channel that
+runs commands, so this works with agents already deployed and needs no upgrade
+on the host. Two consequences: a service that has **never been polled** raises
+nothing, because "not checked yet" must not read as "down"; and an **offline**
+host reports no service alerts at all, since it already raises its own and one
+problem should not arrive as five.
+
+The same list can be set for a group in the **⚡ Fleet** dialog. Unlike
+thresholds, watch lists **union** rather than override — a policy watching
+`docker` on every server plus a host watching `plexmediaserver` gives that host
+both, because a watch list is a set of independent wants rather than one number
+with a single right answer.
+
+## Auto-fix (remediation)
+
+A host's **Alerting** tab can pair a condition with a script: *when docker
+stops, run "Restart docker"*. The condition fires, the hub runs the script,
+re-checks, and **only alerts if it is still true**. A fix that works produces no
+alert at all rather than an alert immediately followed by a resolution, which is
+the noise this exists to remove.
+
+Only conditions the host can actually raise are offered — its watched services
+plus the CPU, memory and disk thresholds — because a rule that cannot fire here
+is a setting that silently never does anything.
+
+**Attempts are bounded**: three per condition per hour. A service crashing in a
+loop would otherwise have its restart script run every ten seconds forever. When
+the budget runs out the hub stops trying and lets the alert through, and says so
+in the trail — silently giving up looks exactly like never having tried. A
+condition that recovers gets its budget back, so something misbehaving once a
+week is fixed every week.
+
+Every attempt is recorded in **Activity** as `auto-remediation`, with the script
+that ran and whether it succeeded. Policies can set a fix for a whole group, and
+the host's own setting wins over a policy.
+
+## Finding devices on the network
+
+**Discover** in the Network devices header sweeps the hub's own networks and
+lists everything answering, with reverse-DNS name where there is one and the
+open ports as a hint at what each thing is. Devices already monitored, or with
+an agent installed, are dimmed and labelled rather than offered again.
+
+Anything new can be monitored in one click, and is added **by MAC** — a device
+found this way is almost certainly on DHCP, so the address it holds today is not
+a fact worth writing down. See the DHCP section above for what that means.
+
+The sweep reads the ARP table, which does not cross a router, so this finds
+devices on the networks the hub is on and nothing beyond them.
+
+## Alerting policies
+
+The same **⚡ Fleet** dialog sets **alerting thresholds for a group**. A policy
+is stored against a selector rather than a machine, and the hub resolves it for
+every host that matches.
+
+Layers apply narrowest-wins: `all` → `os:…` → `tag:…` → the host's own settings.
+They merge field by field, so a policy can set a disk threshold for every server
+while one machine keeps its own CPU number, and **a host you tuned by hand never
+gets overwritten by a policy written afterwards**. Where two tag policies match
+the same host the order is fixed rather than arbitrary, so a threshold cannot
+flap between ticks and make an alert fire and resolve at random.
+
+**Muting is not inherited.** Silencing is an act on one named machine during an
+incident; a policy that muted a whole tag would need a way to say "except this
+one", which the blank-means-inherit convention cannot express. Mute stays on the
+host's own **Alerting** tab.
+
+## Alerting per host
+
+The detail panel's **Alerting** tab overrides the thresholds for one
+host, and blank means "use the global setting" — so a Proxmox box that
+legitimately sits at 90% memory can stop paging without raising the threshold
+for everything else.
+
+**Mute 1h / 8h** silences a host completely, including its offline alert, which
+is the one you most want quiet while a machine is deliberately down. The mute
+expires by itself; there is no cleanup step to forget.
+
+## Tags
+
+Tags entered at enrolment are now used. The header dropdown filters the grid to
+one tag, and scripts and schedules can target a **selector** instead of a single
+host:
+
+| Target | Runs on |
+|---|---|
+| `All online hosts` | every connected host |
+| `All linux hosts` | by reported OS |
+| `Tagged "prod"` | every host carrying that tag |
+
+Selectors resolve **when the script runs**, not when it was saved — so a machine
+enrolled next week is already covered by `tag:linux` without editing anything.
+Each host gets its own run record, so results show per-host outcomes rather than
+one merged verdict that hides the two that failed. Offline hosts are skipped
+rather than counted as targeted.
+
+Tags are free text, so matching tolerates how people actually type them —
+`prod, linux`, `Prod Linux` and `office;windows` all work, case-insensitively —
+but a tag must match whole, so `tag:lin` will not quietly sweep in every Linux
+box.
+
+## Recent problems (host logs)
+
+**Load errors & warnings** on the detail panel tails the host's own log —
+Windows Event Log (System + Application, last 24 hours) or `journalctl -p 3..4`
+for the current boot. Read on demand rather than collected continuously: this is
+the question you ask when something already went wrong.
+
+## Restart pending
+
+A host with staged updates shows a **reboot pending** chip naming what is asking
+for it, and a matching line in its details — read from the OS itself, not
+guessed from uptime. On Windows that means Component Based Servicing and Windows
+Update (plus a pending computer rename); on Debian and Ubuntu,
+`/var/run/reboot-required`. Pair it with the **Reboot** button.
+
+**`PendingFileRenameOperations` is deliberately not consulted**, though it is the
+first registry key most tools reach for. Browser updaters, antivirus definitions
+and ordinary installers write it constantly during normal operation, so a chip
+driven by it is on permanently — which is no signal at all. Before **v0.5.79**
+it was consulted, and freshly-rebooted Windows hosts kept claiming a restart was
+due.
+
+## CPU temperature
+
+Hosts that expose a usable sensor show their CPU temperature next to the CPU bar
+(`CPU 52°`). Picking the right sensor takes some care — a real machine reports a
+dozen, including NVMe drives and the network adapter, and boards expose
+unconnected headers reading absurd values — so autormm prefers each vendor's
+package sensor, falls back to the hottest core, and discards implausible
+readings rather than displaying them. Most VMs and much of Windows report
+nothing, and show nothing.

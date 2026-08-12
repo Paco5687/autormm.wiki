@@ -48,3 +48,34 @@ Scripts run as the agent's user, gated by the admin token. Each execution —
 manual or scheduled — is logged on the hub as an `AUDIT script` line with the
 script name, host, source, and exit code. Disable execution on a host with
 `--allow-exec=false`.
+
+## Running one script across many hosts
+
+The host picker beside **Run** offers group selectors — all online hosts, every
+host of one OS, everything carrying a tag — as well as individual machines. The
+hub expands the selector when the run starts, so a host enrolled after the
+script was written is included without editing anything.
+
+Each targeted host gets **its own run record**, and the output pane reports them
+per host with failures first and a `succeeded/total` count at the top. Schedules
+accept the same selectors, which is how "patch every Linux box at 3am" is one
+entry rather than one per machine.
+
+## The script library
+
+**Library** in the Scripts dialog offers ready-made scripts for the jobs an RMM
+is mostly used for: what is eating the disk, what failed to start, is anything
+waiting on a reboot, what crashed in the last day. Entries for platforms present
+in your fleet are listed first.
+
+Picking one **fills the editor and nothing else** — it is not saved and not run.
+Read it, edit it, then save it and choose a target like any other script. The
+few entries that change something rather than only reporting are marked
+"changes the host".
+
+## Reading the run history
+
+**Recent runs** names the host rather than its agent id, and a run against a
+selector says so ("tagged \"server\"") rather than showing the one machine that
+happened to be first. Exit status shows as `ok` or `exit N` in green or red, so
+a failed run is visible without reading the column.

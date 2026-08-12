@@ -29,11 +29,48 @@ The host's live screen with mouse and keyboard control.
   in a new tab.
 - The agent captures the screen and streams changed tiles; your clicks and
   keystrokes are sent back.
-- The viewer bar (always visible along the top) has the display picker,
-  resolution controls, codec toggle, a **quality** slider, the **⌨** on-screen
-  keyboard, and **Task Mgr** — which sends Ctrl+Shift+Esc to open Task Manager
-  on the host. (Ctrl+Alt+Del itself can't be injected: Windows reserves it as a
-  secure-attention sequence that no application can synthesise.)
+- The viewer bar along the top holds only what you reach for mid-session. On the
+  left: **⌨** on-screen keyboard and the quick actions — **⧉ Copy**, **📋
+  Paste**, **☰ Menu** (context menu), **Alt+Tab** and **Task Mgr**. On the
+  right: **ⓘ**, fullscreen and close.
+- **The bar adapts to the screen.** On a tablet, a desktop, or a phone in
+  landscape every button sits in the bar (labels abbreviate below ~900px). On a
+  phone in portrait there is no room for nine buttons and a status pill, and the
+  bar clips rather than wraps — so the quick actions collapse behind **⋯** into
+  a tray, leaving the keyboard, the tray and the session controls always
+  visible. Touching the remote screen puts the tray away.
+
+  The tray deliberately *stays* open after a tap, because **Alt+Tab** needs
+  several taps in succession to cycle windows.
+
+  **⧉ Copy** copies on the host and puts the result on *this* device. Writing a
+  device's clipboard requires a user gesture and the host's text only arrives a
+  round trip later, so the write is started inside your tap and handed a promise
+  for the text — the browser holds the permission open until it settles. Where
+  that is unsupported the button **arms** instead: tap it a second time to
+  place the text.
+
+  **☰ Menu** opens the context menu for whatever is selected, without moving the
+  pointer. For selected text this beats a right click, which has to move the
+  pointer to the click and can disturb the selection on the way.
+- **ⓘ** opens a panel with everything else — live figures (resolution,
+  framerate, bandwidth, per-frame timings) plus the display picker, resolution
+  controls, codec toggle and the **quality** slider. Touching the remote screen
+  puts the panel away.
+
+  **Alt+Tab is a button** because a physical Alt+Tab never reaches the viewer —
+  the OS switches your *local* windows before the page sees it. Tap it and pause
+  to switch to the previous window; tap it several times quickly to cycle
+  further, then pause to commit — the same rhythm as holding Alt and tapping Tab
+  on a real keyboard.
+
+  **Task Mgr** sends Ctrl+Shift+Esc. Ctrl+Alt+Del can't be injected at all —
+  Windows reserves it as a secure-attention sequence no application can
+  synthesise.
+
+  The live readings are in the panel rather than the bar for a reason: a figure
+  that changes width shifts everything beside it, which on a phone means the
+  keyboard button keeps moving out from under your thumb.
 
 **Requirements:** the target must be a **desktop** host (installed with the
 `&desktop=1` command) with a graphical session. Headless servers have the Remote
@@ -59,7 +96,8 @@ gestures:
 | Gesture | Does |
 |---|---|
 | **Tap** | Left click |
-| **Double tap** | **Right click** (opens the context menu) |
+| **Double tap** | Double click |
+| **Two-finger tap** | **Right click** (opens the context menu) |
 | **Press and hold, then move** | Grab and drag — this is how you move windows |
 | **One-finger drag** | Move the pointer without pressing anything |
 | **Two-finger drag** | Scroll (drag up to scroll down) |
@@ -67,10 +105,26 @@ gestures:
 Press-and-hold gives a short vibration on devices that support it, so you know
 the grab took before you start moving.
 
-**Note:** because a double tap is a right click, you cannot double-*click* from
-touch — so opening desktop icons that need one is awkward. Use the context menu
-(**Open**) instead. If you would rather have double-click back, right-click can
-move to a two-finger tap instead; ask and it is a one-line change.
+**Right click is a two-finger tap** (v0.5.80+), not a double tap. A double tap
+could not work: a tap has to send its left click immediately — waiting out a
+double-tap window would put a quarter second of lag on every ordinary tap — so
+the first tap of the pair always landed as a real click first. Select text,
+double tap for the menu, and the selection was gone before the right click
+arrived. Two fingers on the glass is unambiguous from the first touch, so
+nothing is delayed and no stray click is sent.
+
+That also makes **double tap a genuine double click**, which touch could not do
+at all before — desktop icons open normally now.
+
+For a context menu on *selected text* specifically, **☰ Menu** in the viewer bar
+(or the **Menu** key on the keyboard's key strip) is better than either: it opens
+the menu for whatever is selected without moving the pointer at all.
+
+The **⌨** button highlights while the keyboard bar is open, so its state is
+visible rather than guessed. (Before v0.5.66 a tap left a stuck `:hover` on
+every button in the bar, so momentary controls like **Fit** looked like toggles
+jammed on — and a focused button meant the next space or Enter typed to the host
+re-triggered it.)
 
 **Tapping the screen also dismisses the on-screen keyboard**, so the input never
 sits focused in the background where the OS would keep re-raising it.
@@ -82,6 +136,37 @@ won't raise your device's keyboard. Tap the **⌨** button in the viewer bar —
 input bar appears (and your device keyboard pops up); what you type there is sent
 to the host, Enter/Backspace/arrows included. Typed text uses Unicode injection,
 built in on both Windows and Linux (X11) — no extra packages needed.
+
+Backspace deletes host text that was already there before you opened the
+keyboard, including text you just pasted — not only characters you typed in this
+session. (Before v0.5.76 it silently did nothing on pre-existing text, because
+the input bar had nothing of its own to delete.)
+
+#### Special keys and combos
+
+Above the input bar is a scrollable row of the keys a phone keyboard does not
+have: **Esc, Tab, Del, Home, End, PgUp, PgDn**, the **arrows** and **F1–F12**,
+plus the modifiers **Ctrl, Alt, Shift** and **⊞** (Windows/Super). Scroll the
+row sideways to reach the function keys.
+
+The modifiers are **sticky**: tap one and it latches (highlighted), applies to
+the *next* key or character you type, then clears. A phone cannot hold a
+modifier while pressing another key, so this is the only way combos work at all
+from touch:
+
+| To send | Do |
+|---|---|
+| **Ctrl+C** | tap **Ctrl**, then type `c` |
+| **Alt+F4** (close window) | tap **Alt**, then tap **F4** |
+| **Win+E** (Explorer) | tap **⊞**, then type `e` |
+| **Ctrl+Shift+Esc** | tap **Ctrl**, tap **Shift**, tap **Esc** — or just use **Task Mgr** |
+| **F2** (rename), **F5** (refresh) | tap the key directly |
+
+Latch several modifiers before the key for longer chords. Tapping a latched
+modifier again unlatches it, and putting the keyboard away clears them all.
+
+**Alt+Tab is not here** — it needs Alt held *across* several Tab presses, so it
+has its own button in the **ⓘ** panel.
 
 ### Display resolution
 
@@ -125,14 +210,61 @@ once are cheap and useful.
 
 ### Framerate
 
-Sessions run at **30 fps** by default (up to 60 if a client asks for it). That is
-affordable because capture is damage-driven: on Windows, DXGI reports which
-rectangles changed, and the encoder only examines those tiles instead of hashing
-the whole frame. At 4K a typing-sized change costs ~0.2 ms to encode rather than
-~23 ms — the difference between a framerate ceiling and none.
+Sessions run at **30 fps** (the protocol allows up to 60). That is affordable
+because capture is damage-driven: on Windows, DXGI reports which rectangles
+changed, and the encoder only examines those tiles instead of hashing the whole
+frame. At 4K a typing-sized change costs ~0.2 ms to encode rather than ~23 ms —
+the difference between a framerate ceiling and none.
+
+**Why not 60?** Because on any link that cannot carry both, frames and sharpness
+trade directly against each other. The bandwidth ceiling is set by the
+connection, so doubling the framerate does not buy more bits — it halves the
+bits in each frame. A 60fps session on a constrained link looks smooth *and*
+heavily pixelated at the same time. 30 is indistinguishable for desktop work and
+looks about twice as good for the same bandwidth.
 
 Linux/X11 has no equivalent damage reporting, so it still scans the full frame
 and is correspondingly heavier at high resolutions.
+
+### Bandwidth (adaptive)
+
+The H.264 encoder aims at what **your connection was measured to carry**, not at
+a fixed number. The viewer bar shows the current estimate next to the framerate.
+
+This matters more than it sounds. Screen content is cheap when nothing moves and
+very expensive when a whole window is dragged — measured at 1680×1050, a drag
+wants roughly **21 Mbps**. A hand-picked cap is therefore wrong almost
+everywhere: too low and motion goes blocky while the connection sits idle, too
+high and the excess simply queues, which is latency. The agent measures instead,
+and the figure settles within a few seconds of connecting.
+
+**Sessions start at maximum quality** (v0.5.67+). The slider sets how sharp the
+picture is — the encoder's constant-quality target — while the measurement sets
+what the connection can carry, and those are separate questions. Since the
+measured ceiling now stops a high setting from flooding a slow link, there is no
+reason to start anywhere but the top. Turn it down if you would rather have a
+softer picture that leaves more headroom.
+
+One exception worth knowing: **JPEG-tile has no rate control**, so on that codec
+the slider is the only thing standing between the stream and your bandwidth. If
+a host without ffmpeg feels heavy, lower it there.
+
+Two things worth knowing:
+
+- Because CRF governs quality, an **idle desktop costs almost nothing** no
+  matter how high the estimate goes — the ceiling only bites during motion.
+- The estimate needs traffic to learn from. On a still screen it **holds**
+  rather than drifting: a desktop that is sending almost nothing proves nothing
+  about the connection either way. It only reaches for more bandwidth while it
+  is actually using what it already has.
+- Two independent signals feed it: the agent's own writes blocking, and the
+  rate the **viewer reports actually receiving**. The second matters because a
+  reverse proxy or zero-trust overlay in the path will buffer megabytes and hide
+  the first completely — what arrives at the browser is the one figure nothing
+  upstream can inflate.
+
+JPEG-tile has no rate control to aim, so this does not apply to it — its
+bitrate follows the content. There, quality and resolution are the dials.
 
 ### Remote cursor
 
@@ -168,26 +300,55 @@ rather not fetch from the public default.
 
 ### Clipboard (copy/paste)
 
-Text copies both ways during a remote session:
+The aim is one shared clipboard: whatever you copy, on either machine, by any
+means, is available on both. How close it gets depends on what the browser
+allows, and the two directions are not equal.
 
-- **Local → host:** press **Ctrl/Cmd+V** in the viewer — your local clipboard is
-  sent to the host and pasted. This works even over plain `http`.
-- **Host → local:** copy on the host and it syncs back to your machine. This
-  direction writes your local clipboard via the browser Clipboard API, which
-  needs a **secure context** (https, or a zero-trust overlay terminating TLS,
-  or localhost) — over plain `http` the browser blocks it.
+**Host → your device.** Copy on the host however you like — Ctrl+C, right-click
+→ Copy, an application's own copy button, or **⧉** in the viewer bar. All four
+are the same thing: the agent notices the host's clipboard change and sends it.
+
+On a focused desktop tab it lands automatically. On a phone a page may not write
+the clipboard without a user gesture, so it is placed at your **next touch
+anywhere in the viewer** — usually no wait at all, since browsers keep an
+activation valid for a few seconds and the host's copy arrives inside that.
+While anything is outstanding, **⧉** glows.
+
+**Your device → host.** This direction is the restricted one: a page cannot read
+your clipboard whenever it likes, by design.
+
+- **📋 Paste** always works — it reads the clipboard within your tap, sets the
+  host's, and pastes.
+- **Automatic sync** happens when the viewer regains focus, so copying something
+  elsewhere and switching back puts it on the host's clipboard, ready for the
+  host's own Ctrl+V. This needs the browser's clipboard-read permission, which
+  is only ever requested by **📋** — so use 📋 once and grant it, and the
+  automatic sync works from then on. Browsers without that permission model
+  (Safari, iOS) never sync automatically; 📋 remains the way.
+
+Everything needs a **secure context** (https, a zero-trust overlay terminating
+TLS, or localhost) for the modern clipboard API. Over plain `http` autormm falls
+back to the browser's older copy command, which still works for host → device.
 
 ### File transfer
 
-From a host's detail panel, click **Files**:
+From a host's detail panel, click **Files** to open a browser of the host's
+filesystem, starting in the host user's home folder:
 
-- **Upload:** pick a file and send it — it lands in **`autormm-incoming`** in the
-  host user's home folder.
-- **Download:** enter a path on the host and it downloads to your browser.
+- **Click a folder** to open it, **click a file** to download it. **↑** goes up;
+  the path bar accepts a typed path (Enter opens it as a folder, **Download**
+  fetches it as a file).
+- **Upload here** sends the picked files — **several at once** is fine — into
+  whichever folder is open. With no folder open they land in `autormm-incoming`
+  in the host user's home.
 
-File access uses the same permission as the terminal, so a host installed with
-`--allow-exec=false` also blocks file transfer. (Phase 1 is single-file up/down;
-a folder browser is planned.)
+Listings are capped at 2000 entries (a note appears when cut), sorted folders
+first. File access uses the same permission as the terminal, so a host installed
+with `--allow-exec=false` blocks it entirely — and browsing sees exactly what
+the agent's own user can see, nothing more.
+
+Not yet built: downloading a whole folder in one go (it needs zipping on the
+host) and drag-and-drop. Say so if either matters.
 
 ## Running one-off commands
 

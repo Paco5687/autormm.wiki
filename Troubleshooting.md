@@ -152,6 +152,161 @@ but without TLS", it is a different codec. JPEG-tile sends tiny updates for
 small changes, so typing feels crisp, but it retransmits large areas when a
 whole window moves — which is why dragging windows is noticeably worse on it.
 
+## A console window keeps flashing on a Windows host
+
+Fixed in **v0.5.71**. The agent is a windowless tray application, so every
+console program it started got a console window of its own on the user's
+desktop. The GPU probe runs `nvidia-smi` every five seconds, which made this
+impossible to ignore on a machine with a GPU; ffmpeg did the same for every
+H.264 session, as did remote commands and the software inventory.
+
+Every subprocess the agent starts is now created with `CREATE_NO_WINDOW`. Output
+is captured exactly as before. A test walks the source and fails if any spawn is
+added without it — the fault is invisible on Linux and macOS, where this is
+built, so review alone will not catch it.
+
+## The viewer bar shifts around, or scrolls sideways
+
+Fixed in **v0.5.70** (hub-side; hard-refresh the viewer tab). The bar used to
+hold the live figures alongside the controls, so every framerate or bandwidth
+update changed a pill's width and nudged its neighbours — on a phone that walks
+the **⌨** button out from under your thumb. There were also more controls than
+fit, so reaching some of them meant swiping the bar sideways.
+
+The bar now holds only what is reached for mid-session (keyboard, fullscreen,
+close and **ⓘ**), anchored to the right so nothing on the left can move them.
+Everything else — all the readings and the set-once settings — is behind **ⓘ**.
+
+## The viewer bar spills over the screen on a phone
+
+Fixed in **v0.5.66** (hub-side; hard-refresh the viewer tab). The bar is
+positioned assuming a fixed height, so once it had enough controls to wrap it
+overlapped the remote picture instead of making room. It now scrolls sideways on
+a narrow screen rather than growing taller — swipe the bar to reach the controls
+that do not fit.
+
+## The remote picture looks squashed after a resolution change
+
+Fixed in **v0.5.66**. On H.264 the canvas was resized to the new resolution but
+laid out using the *previous* one, so the picture was scaled to the wrong aspect
+ratio until something else triggered a re-layout — which is why resizing the
+browser window appeared to fix it.
+
+## Smooth for a few seconds, then blocky and stays blocky
+
+Fixed in **v0.5.65** (hub **and** agents).
+
+The bitrate estimator was cutting itself the moment the session got busy. It
+compared the rate the viewer reported receiving against the rate the host was
+currently sending — but a receiver always trails a sender, and that gap is data
+in flight, not congestion. So the instant output climbed, which is exactly what
+happens when someone starts moving a window, the lagging figure fell behind the
+leading one and looked like a bottleneck. The estimate dropped and then recovered
+at only 8% per second, far slower than anyone dragging a window will wait.
+
+It now compares **totals** rather than rates: everything sent that has not yet
+arrived is what is queued, which is the actual question. A backlog only counts
+once it has stayed deeper than half a second of the current ceiling for several
+seconds running.
+
+## The framerate is stuck around 10 fps
+
+Fixed in **v0.5.64** (hub-side; hard-refresh the viewer tab after updating).
+
+The hub turned any framerate request outside its accepted range into **10 fps**
+rather than clamping it, and the dashboard's **Remote** button asked for 60 — so
+every session opened from the dashboard ran at a third of the intended rate.
+Nothing was logged; the only symptom was a slow picture, which looks exactly
+like a slow host or a slow connection and is neither.
+
+If you are on an older hub, the diagnostics pill tells you: capture, encode and
+send times that add up to far less than the frame interval mean the host is
+idle-waiting on a framerate it was handed, not struggling to keep up.
+
+## The bandwidth pill sits at 25 Mbps and the framerate is low
+
+Fixed in **v0.5.61** (hub **and** agents — update both, and hard-refresh the
+viewer tab).
+
+25 Mbps is the hard ceiling, and seeing it pinned there meant the estimate was
+never a measurement. Two causes, both fixed:
+
+- It climbed on *every* window where writes did not block, including a still
+  desktop that sends almost nothing and proves nothing. It therefore ratcheted
+  to the top and stayed.
+- The only evidence it used was its own writes blocking, which requires every
+  hop in between to apply backpressure. A reverse proxy or a zero-trust overlay
+  will happily buffer megabytes, so the writes never blocked however far over
+  capacity the stream was pushed.
+
+This made the framerate *worse*, not merely mis-reported: budgeting 25 Mbps of
+video per second for a link carrying a fraction of it sends a few very large
+frames instead of many small ones, so the picture updates a handful of times a
+second.
+
+The viewer now reports what it actually receives, which nothing upstream can
+inflate, and the estimate only reaches for more when it is genuinely using what
+it already has.
+
+## The picture goes blocky during motion (dragging a window, scrolling)
+
+A still desktop is cheap to encode and a moving one is not: measured at
+1680×1050, dragging a window wants around **21 Mbps**. Until **v0.5.60** the
+stream was capped at a fixed 3.6 Mbps, so motion got roughly a sixth of what it
+needed — worth about 6 dB of quality, which looks exactly like this.
+
+The cap is now **measured per session** rather than picked in advance. Check the
+bandwidth pill in the viewer bar next to the framerate:
+
+- **A few Mbps or less** — your connection really is the limit. Use **Fit** to
+  drop to a smaller resolution (fewer pixels beats every other dial), or accept
+  softer motion.
+- **10 Mbps or more, still blocky** — bandwidth is not the constraint; raise the
+  **quality** slider, which controls sharpness rather than bandwidth.
+
+The estimate needs traffic to learn from, so it climbs while the screen is still
+and settles a few seconds after real motion starts. A brief blocky moment at the
+very start of a drag is expected.
+
+## H.264 feels less responsive than JPEG-tile
+
+Fixed in **v0.5.59** (agent-side). If a host is on an older agent, H.264 adds
+about **100 ms** of delay before a frame even reaches the network — enough that
+JPEG-tile, which has no such delay, feels quicker despite compressing far worse.
+
+None of it was ffmpeg, which encodes a 1680×1050 frame in about 8 ms. It was
+three separate stages of the agent's own pipeline each holding a frame:
+
+- the encoder read its output buffer immediately after feeding a frame, so it
+  returned the *previous* frame's data and left the new one for the next call;
+- each access unit was held until the following frame's delimiter arrived,
+  because that is the only point at which it is provably complete;
+- a stale wakeup token made the first fix silently no-op.
+
+Measured end to end, the encoder now adds **~41 ms** instead of ~100 ms.
+
+If a host still feels slow after updating, check its codec: the viewer bar shows
+which one is live, and the quality slider is the bandwidth dial.
+
+## The picture shatters into blocks every few seconds on H.264
+
+Fixed in **v0.5.58** (agent-side — let hosts self-update, or use
+**⟳ → Push update to all hosts**).
+
+H.264 used to emit a full keyframe every 8 seconds. At desktop resolutions a
+keyframe wants several hundred KB, which is far more than a low-latency buffer
+can hold, so the encoder crushed it to fit the bandwidth ceiling instead of
+exceeding it. The result was a picture that visibly shattered and reassembled on
+a fixed cycle — and because video and input share one connection, the burst
+delayed clicks too, so responsiveness came and went in time with it.
+
+Measured on static desktop content, each of those keyframes was a **~20 dB**
+quality collapse. The encoder now uses **intra refresh**, which spreads the same
+work evenly across every frame: the same measurement shows a 0.4 dB dip.
+
+The first frame of a session is still one real keyframe — that one is
+unavoidable, and the picture sharpens over the following seconds.
+
 ## Remote desktop is smooth on a LAN but laggy over the internet
 
 Bandwidth, not the host. Check the host's CPU on its dashboard card first: if it
