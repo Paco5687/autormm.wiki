@@ -350,10 +350,18 @@ under 10%, red for a UPS on battery or with a low battery, red for a device
 reporting every interface down, amber for a state table over 80% full and red
 over 90%, amber for a filesystem over 90% or memory over 95%.
 
-**The card shows three figures; the tooltip shows all of them.** Hovering a
-device gives everything the poll returned — system description, uptime, load,
-every consumable, interface counts — because a firewall reports rather more than
-fits on one line in a sidebar.
+**A device that reports readings gets a bigger card**, with a bar per
+percentage — CPU, memory, disk, state table, battery, each consumable — and a
+line underneath for the figures that are not percentages: load average, runtime
+remaining, interface counts, uptime. Those cards take two columns wherever the
+grid has more than one, because in a quarter of the page the bars are decoration
+rather than measurement.
+
+Devices with nothing more to say than "it answered" stay a single compact row.
+Most of a homelab's devices are in that category, and giving them all the taller
+card would be a lot of white space to make one firewall look better.
+
+Hovering any device still gives everything the poll returned.
 
 **v1, v2c and v3 — all read-only.** Pick the version in the ＋ Device form:
 
