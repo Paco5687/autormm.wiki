@@ -481,8 +481,30 @@ the host's own setting wins over a policy.
 ## Finding devices on the network
 
 **Discover** in the Network devices header sweeps the hub's own networks and
-lists everything answering, with reverse-DNS name where there is one and the
-open ports as a hint at what each thing is. Devices already monitored, or with
+lists everything answering, with a name where one can be found, the MAC's vendor,
+and the open ports as a hint at what each thing is.
+
+**Naming a device is attempted four ways**, because reverse DNS alone mostly
+fails on a homelab — it needs a router registering its DHCP leases and a hub
+resolving through that router:
+
+- **reverse DNS**, which is right when it is available
+- **mDNS**, which is how Apple devices, printers, Chromecasts and anything
+  running Avahi answer for themselves
+- **NetBIOS**, which is how Windows and Samba do
+- the **MAC's vendor**, which is not a name but makes a device identifiable —
+  "Ubiquiti" or "Raspberry Pi" beside an address is something you can go and
+  look for, and it needs no network at all
+
+A MAC that is **locally administered** shows as `randomised` rather than a
+vendor: it was invented by a hypervisor, a container runtime or a phone
+randomising its address, so there is no manufacturer to report. The vendor list
+covers the assignments that turn up on a homelab rather than the whole IEEE
+registry, which runs to tens of thousands of entries.
+
+If you want proper names everywhere, the real fix is at the router: on pfSense,
+enable **Register DHCP leases in the DNS Resolver** and point the hub at pfSense
+for DNS. Then reverse lookups answer for every device that takes a lease. Devices already monitored, or with
 an agent installed, are dimmed and labelled rather than offered again.
 
 Anything new can be monitored in one click, and is added **by MAC** — a device
