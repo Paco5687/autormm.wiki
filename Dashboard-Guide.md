@@ -293,6 +293,22 @@ form (the hostname/IP field can then be left blank) and the hub finds it on the
 network each round and probes wherever it currently sits. The card's subtitle
 shows the address it was found at, so it doubles as "what IP did that thing get".
 
+**The hub fills MACs in by itself.** A device watched by address alone has its
+MAC recorded the first time it is successfully checked — probing it is what puts
+it in the hub's ARP table, so no extra traffic is involved. From then on it
+survives its address changing.
+
+A **learned** MAC is a hint rather than a rule. If it cannot be found the device
+is still checked at its recorded address, because it was being monitored fine by
+address before the hub got clever. A MAC you **typed in** is authoritative, and
+not finding it means the device is reported down — that is the protection
+against checking whoever inherited an old address. Opening a device's form and
+saving adopts a learned MAC as a typed one.
+
+MACs are only learned from devices that **answered**. The ARP entry for an
+address that is not responding may belong to whoever holds it now, and binding a
+check permanently to the wrong machine is worse than not binding it at all.
+
 This works because the hub shares a LAN with the device: its own ARP table
 already knows anything it has spoken to recently, and when a tracked MAC is
 missing the hub sweeps the local networks to provoke an entry. Two consequences
@@ -314,14 +330,30 @@ defaults to 161) and the hub polls the device on its normal check interval and
 shows what it reports:
 
 - **Switches and appliances** — how many interfaces are up out of the total
+- **Firewalls, NAS units, anything with Host Resources** — CPU, memory and the
+  fullest filesystem, plus load average where UCD is available. On pfSense,
+  enabling the **MibII**, **Host Resources** and **UCD** modules is what makes
+  those appear; **PF** adds the state table, which is the thing a firewall runs
+  out of before it runs out of anything else. A state table over 80% full is
+  promoted to the front of the card and coloured, since by the time it is full
+  it is dropping connections
 - **Printers** — the lowest consumable, shown figure-first as `8% Black Toner`
   so the number survives when the name is truncated
-- **UPSes** — battery charge, and **ON BATTERY** when it is carrying the load
+- **UPSes** — battery charge, estimated **runtime remaining** and **output
+  load**, and **ON BATTERY** when it is carrying the load. Interface counts are
+  suppressed here: a UPS management card reports a loopback and an ethernet
+  port, so "2/2 up" is two words of nothing beside the battery state
 - Anything else — system name and uptime
 
 Readings worth acting on are coloured: amber under 25% on a consumable, red
 under 10%, red for a UPS on battery or with a low battery, red for a device
-reporting every interface down.
+reporting every interface down, amber for a state table over 80% full and red
+over 90%, amber for a filesystem over 90% or memory over 95%.
+
+**The card shows three figures; the tooltip shows all of them.** Hovering a
+device gives everything the poll returned — system description, uptime, load,
+every consumable, interface counts — because a firewall reports rather more than
+fits on one line in a sidebar.
 
 **v1, v2c and v3 — all read-only.** Pick the version in the ＋ Device form:
 
