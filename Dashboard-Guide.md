@@ -229,11 +229,16 @@ app, and chasing it only risks wandering off to an identity provider.
 
 ## How the dashboard arranges itself
 
-Hosts and network devices take half the page each, and apps run full width
-underneath. Devices sit beside the hosts rather than in a sidebar strip because
-a device that reports SNMP readings draws several bars, and bars in a narrow
-column are decoration rather than measurement. Below about 1180px the two halves stack, and on a phone everything is one
-column.
+Hosts and network devices — the two lists that grow, and whose cards get
+taller as they report more — share the wide column, stacked. Apps run down a
+narrow column beside them: a fixed set of small identical cards that neither
+need the width nor change much. Below about 1180px the sidebar drops underneath and everything stacks; on a
+phone it is one column throughout.
+
+Column counts are also **capped**, because "as many as fit" stops being right on
+a very wide screen: eight hosts across a 4K display would otherwise become one
+row of eight cards at their minimum width, which is a lot of sideways scanning
+to read one fleet.
 
 **The host grid picks a column count that fills its rows evenly.** An ordinary
 grid packs as many cards per row as fit and leaves the remainder on the last
@@ -331,21 +336,45 @@ Put a **community string** in the ＋ Device form (usually `public`, and the por
 defaults to 161) and the hub polls the device on its normal check interval and
 shows what it reports:
 
-- **Switches and appliances** — how many interfaces are up out of the total
-- **Firewalls, NAS units, anything with Host Resources** — CPU, memory and the
-  fullest filesystem, plus load average where UCD is available. On pfSense,
+- **Switches and appliances** — how many interfaces are up out of the total,
+  and **PoE draw against the switch's budget** where it reports it (RFC 3621).
+  A 250W switch quietly filling up is the failure that takes cameras and phones
+  down one at a time, so that gets a bar and turns amber at 85%
+- **Access points** — how many wireless clients they are carrying. No standard
+  MIB carries this, so it comes from Ubiquiti's own and appears on their gear
+- **Anything counting octets** — throughput in and out, worked out from the
+  interface counters between two polls. It needs two readings, so it is absent
+  the first time a device is polled
+- **Firewalls, NAS units, anything with Host Resources or UCD** — CPU, memory
+  and the fullest filesystem, plus load average. pfSense runs FreeBSD's
+  `bsnmpd`, which does not implement the Host Resources processor table, so its
+  CPU and memory come from the **UCD** module instead — enable both and the
+  readings appear. On pfSense,
   enabling the **MibII**, **Host Resources** and **UCD** modules is what makes
   those appear; **PF** adds the state table, which is the thing a firewall runs
   out of before it runs out of anything else. A state table over 80% full is
   promoted to the front of the card and coloured, since by the time it is full
   it is dropping connections
 - **Printers** — the lowest consumable, shown figure-first as `8% Black Toner`
-  so the number survives when the name is truncated
+  so the number survives when the name is truncated, plus lifetime page count
+  and anything the printer says is wrong with it: jammed, out of paper, door
+  open. Some models report levels in units of *percent* with a maximum of -2
+  ("no defined limit") rather than as a count out of a capacity; both are read
 - **UPSes** — battery charge, estimated **runtime remaining** and **output
   load**, and **ON BATTERY** when it is carrying the load. Interface counts are
   suppressed here: a UPS management card reports a loopback and an ethernet
   port, so "2/2 up" is two words of nothing beside the battery state
 - Anything else — system name and uptime
+
+A device's own **Location** field is shown when it is set — "Rack 1 U12" beside
+a switch is what tells you which cupboard to walk to. It is optional on every
+device that offers it, so a blank one simply shows nothing rather than an empty
+row. On UniFi gear, Location and Contact are the two per-device SNMP fields; the
+community string is set for the whole site, not on the device page.
+
+**Zero is a reading.** A UPS with nothing plugged into it is at 0% load and a
+quiet firewall is at 0% CPU; both draw a bar. A device that did not report a
+figure at all shows no bar for it, which is a different thing.
 
 Readings worth acting on are coloured: amber under 25% on a consumable, red
 under 10%, red for a UPS on battery or with a low battery, red for a device
@@ -358,7 +387,9 @@ line underneath for the figures that are not percentages: load average, runtime
 remaining, interface counts, uptime. Devices with nothing more to say than "it
 answered" stay a single compact row.
 
-Every card is the same width, and **devices with readings are listed first** so
+**Devices that answer SNMP are listed first** — those with readings at the very
+top, then the rest that answer, then everything that only proves it is switched
+on. Every card is the same width, and **devices with readings are listed first** so
 that each row holds cards of the same shape. A grid stretches every card in a
 row to match the tallest, so mixing them would inflate a one-line device to the
 height of a firewall reporting four readings.
@@ -391,6 +422,41 @@ passphrases come back as `••••••`. Leaving that placeholder alone wh
 keeps what is stored, which means editing a device's name cannot silently wipe
 its credentials. The consequence: a secret cannot be cleared by emptying the
 box — choose **SNMP off**, or remove the device.
+
+## Reading values from a device's JSON
+
+Plenty of hardware has no SNMP but does serve its state as JSON over HTTP —
+aquarium controllers, solar inverters, 3D printers, weather stations. The ＋
+Device form takes a **status URL** and a list of values to pull out of it, one
+per line:
+
+    Tank temp | istat.inputs[name=Tmp].value | °F
+    pH        | istat.inputs[name=pH].value
+
+Paths are dotted: `a.b.0.c` walks objects and arrays. A segment can also select
+an array entry by a field — `inputs[name=Tmp]` — which **survives the device
+reordering its sensors**, where a path written by position would quietly start
+reading a different one.
+
+Values that are numbers are read as numbers even when the device quotes them,
+which small hardware routinely does. A reading whose path stops matching is
+reported rather than silently dropped, because a probe that broke should not
+look like a device that is fine.
+
+For a Neptune Apex the status document is at `/cgi-bin/status.json` on older
+firmware and `/rest/status` on newer ApexOS — a tank temperature next to the
+fleet CPU is a perfectly good use of a dashboard.
+
+## Browsing what a device exposes
+
+Editing a device that has SNMP configured reveals a **Browse SNMP** section.
+Pick a subtree — system, printer, Host Resources, PoE, UPS, Ubiquiti — or type
+an OID, and it walks the device and shows what came back.
+
+This is the tool for "the card shows nothing". It answers the only question that
+matters: did the device not reply, or did it reply with something the hub does
+not read yet? The second is fixable, and the walk output is what makes it
+fixable. Read-only, one subtree at a time, and capped at 400 values.
 
 **A failed poll does not mark the device down.** The device answered its TCP
 check; it is SNMP that did not. The card keeps its last good reading and shows a
