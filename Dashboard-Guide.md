@@ -268,6 +268,10 @@ found* is DNS. Remember the probe runs **from the hub**, so it has to be able to
 reach the device from where the hub sits — a device on a network the hub cannot
 route to will time out however reachable it is from your desk.
 
+**Devices and apps can be edited.** The ✎ on a card reopens the form with its
+current settings, and saving updates that entry rather than creating a second
+one — which matters for adding SNMP to devices you already monitor.
+
 **Click a device to open its control panel.** The hub works out the link by
 **asking the device**, not by reading its port number: once a device answers, it
 is fetched over https and over http, and the card links to whichever actually
@@ -319,11 +323,32 @@ Readings worth acting on are coloured: amber under 25% on a consumable, red
 under 10%, red for a UPS on battery or with a low battery, red for a device
 reporting every interface down.
 
-**v2c only, and read-only.** v3's user/auth/privacy setup is mostly not enabled
-on homelab gear, and writing to a device over a community string is not
-something this hub should be able to do at all. Polling is off unless a
-community string is set — it is a credential, however weak, and nothing should
-be sending one anywhere it was not told to.
+**v1, v2c and v3 — all read-only.** Pick the version in the ＋ Device form:
+
+- **v2c falling back to v1** (the default when SNMP is on) suits most gear. The
+  two are indistinguishable from outside — a v1-only agent simply does not
+  answer a v2c request, which looks exactly like a wrong community string — so
+  the hub tries both rather than making you find out which it is.
+- **v3** replaces the community string with a username and passphrases, and is
+  worth choosing where the device offers it. Newer APC network management cards,
+  for instance, offer v1 and v3 but not v2c.
+
+For v3 the **security level follows from what you fill in**: both passphrases
+means authPriv, auth only means authNoPriv, neither means noAuthNoPriv. It is
+not a separate setting, because a poller set to one level and a device set to
+another is a failure that reports as "no response". A blank protocol defaults to
+SHA and AES rather than the weakest options.
+
+Writing to a device is not possible at all, and polling is off until you
+configure it — a community string or a passphrase is a credential, and nothing
+should be sending one anywhere it was not told to.
+
+**Credentials are not sent back to the browser.** The device list is fetched
+every few seconds by a page that stays open all day, so community strings and
+passphrases come back as `••••••`. Leaving that placeholder alone when you save
+keeps what is stored, which means editing a device's name cannot silently wipe
+its credentials. The consequence: a secret cannot be cleared by emptying the
+box — choose **SNMP off**, or remove the device.
 
 **A failed poll does not mark the device down.** The device answered its TCP
 check; it is SNMP that did not. The card keeps its last good reading and shows a
