@@ -227,6 +227,25 @@ nothing: this is a liveness check and none of what it receives is trusted or
 shown. Redirects are not followed either — a 302 to a login page is a healthy
 app, and chasing it only risks wandering off to an identity provider.
 
+## How the dashboard arranges itself
+
+Hosts take the flexible column and apps and devices stack in a sidebar beside
+them, two across. Below about 1180px the sidebar becomes full-width sections underneath, and
+on a phone everything is one column.
+
+**The host grid picks a column count that fills its rows evenly.** An ordinary
+grid packs as many cards per row as fit and leaves the remainder on the last
+one — eight hosts in a five-wide grid gives five and then three next to a void.
+Spreading the same cards over the same number of rows uses that width instead:
+eight become four and four, six become three and three.
+
+**Card details are collapsed.** Uptime, memory, network and per-filesystem usage
+sit behind **Details** on each card, because that is reference read
+occasionally, not at a glance, and showing it always was most of a card's
+height. What stays visible is the state dot, name, CPU/memory (and GPU) bars,
+the trace, and any alert chips. Expanding is remembered per card while the page
+is open, and does not open the host panel.
+
 ## Network devices (agentless)
 
 **＋ Device** in the header monitors anything that cannot run an agent —
