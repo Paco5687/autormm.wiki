@@ -362,3 +362,17 @@ autormm-client exec <host> --shell powershell "Get-Process"
 Every command is written to the hub's log as an `AUDIT exec` line. To disable
 remote command execution and terminals on a host entirely, install/run its agent
 with `--allow-exec=false` (or `AUTORMM_NO_EXEC=1`).
+
+## Driving a terminal from a phone
+
+The **⌨** button brings up the keys a touch keyboard has not got — Escape, Tab,
+arrows, Home/End, PgUp/PgDn, Delete, and the control codes worth having to hand:
+^C, ^D, ^Z, ^L. It comes up by itself on a touch screen and stays out of the way
+on a machine with a real keyboard.
+
+**Ctrl and Alt are one-shots**: tap Ctrl, then type a letter, and it is sent as
+the control code. A touch screen cannot hold one key while pressing another, so
+holding is not on offer; the modifier lights up while it is armed and clears
+after the next key.
+
+**✕** closes the session and returns to the dashboard.

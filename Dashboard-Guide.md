@@ -448,6 +448,17 @@ which small hardware routinely does. A reading whose path stops matching is
 reported rather than silently dropped, because a probe that broke should not
 look like a device that is fine.
 
+**APIs that need a sign-in** are supported too: HTTP basic, a bearer token, or
+a sign-in request whose cookies are kept and reused until they stop working.
+That last one is how appliance controllers usually work — a UniFi controller
+holds the only copy of a smart PDU's per-outlet power and will not part with it
+unauthenticated, since those PDUs have no usable SNMP agent of their own.
+
+Credentials never come back to the dashboard: the password, the token and the
+sign-in body all read as `••••••`, and leaving them keeps what is stored. A
+session is held per device rather than established on every poll, and is renewed
+automatically when the controller expires it.
+
 For a Neptune Apex the status document is at `/cgi-bin/status.json` on older
 firmware and `/rest/status` on newer ApexOS — a tank temperature next to the
 fleet CPU is a perfectly good use of a dashboard.
