@@ -411,3 +411,21 @@ window edge, a game's target icons. That is information the picture does not
 carry, and on Windows it is sent as a small image the first time each shape
 appears and referenced by number after that. Platforms that cannot report a
 shape get a generic arrow instead.
+
+## Why input keeps up when the screen is busy
+
+Input travels on its own connection, separate from the video.
+
+They shared one before, and TCP will not let a click overtake the frames queued
+ahead of it. So a burst of motion on screen delayed every keystroke behind it,
+and the lag tracked how busy the picture was rather than how far away the host
+was — worse on a slower link, where a frame takes longer to put on the wire.
+
+It arranges itself: the viewer opens the second socket, the hub asks the host
+for its end, and input moves across once both are joined. A host running an
+older agent never joins, and input keeps going over the video connection exactly
+as it did before — nothing to configure either way.
+
+This does not make the connection lossless. TCP still retransmits and stalls on
+a dropped packet, and getting past that means UDP — a much larger change, and
+only worth it if this is not enough.
