@@ -550,9 +550,18 @@ seen on a port only says traffic from it arrived there, which is usually a cable
 and is sometimes three switches away. Drawing them the same would be presenting
 a guess as a fact.
 
+**The rest of the dashboard joins the map.** The controller only describes its
+own gear, but the switches see everybody — and the hub already knows most of
+those addresses: monitored devices carry a MAC, and every agent reports its
+interfaces. So a UPS, a printer or a server appears on the port it actually
+hangs off, by name, on a dashed line. Ports that carry a link between switches
+claim nothing, since a bridge port sees the address of everything beyond it.
+
 The numbers on a line are the port at each end, which is what turns the picture
-into something you can act on at the rack. **+n** on a device counts the other
-things seen on its ports — the ▤ button on its card lists them by name.
+into something you can act on at the rack. **+n** on a device counts what was
+seen on its ports and matched nothing the hub knows — the ▤ button on its card
+lists those too. End devices pack into a grid under their switch; devices that
+feed others get the width their subtree needs.
 
 A device with **no link reported** is one the controller has adopted but nothing
 has seen: switched off, unplugged, or on a cable that is not carrying. It sits
