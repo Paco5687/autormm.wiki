@@ -376,3 +376,22 @@ holding is not on offer; the modifier lights up while it is armed and clears
 after the next key.
 
 **✕** closes the session and returns to the dashboard.
+
+## Games, and anything else that steers the pointer
+
+The **⦿** button captures the mouse. Press **Esc** to give it back.
+
+Without it, a 3D application's mouse-look does not work: it captures the pointer
+and warps it back to the centre after every frame, reading the *motion* rather
+than the position. Sent absolute positions, that warp turns the next move into a
+jump from the centre to wherever your own pointer happens to be, and the camera
+spins away. Captured, the browser stops moving the pointer and reports movement
+instead — which is what such an application is asking for, and what a physical
+mouse gives it.
+
+Buttons pressed while captured carry no position, so a click cannot drag the
+host's cursor out from under whatever is aiming it. Anything held when you press
+Esc is released.
+
+This is for mouse-look, CAD orbiting, 3D viewports — anything that hides the
+cursor and steers it. Ordinary desktop work wants it off, which is the default.
