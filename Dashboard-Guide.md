@@ -482,11 +482,25 @@ The device's MAC is not a nicety here: a controller answers for every device it
 has adopted in one document, and the MAC is the only thing that picks one out.
 
 The presets cover smart PDUs, switches and access points. What they write is an
-ordinary set of value lines, so extend them — a PDU reports each outlet
-separately, and naming one is the difference between "the rack draws 380 W" and
-knowing which machine is drawing it:
+ordinary set of value lines, so extend them freely.
 
-    Server | data[mac=..].outlet_table[name=Server].outlet_power | W
+### Reading a whole table
+
+`[*name]` reads **every** entry in a list and labels each one by that field,
+instead of picking one out. A PDU has twenty outlets, and the line the PDU
+preset writes reads all of them:
+
+    Outlets | data[mac=..].outlet_table[*name].outlet_power | W
+
+They are drawn together as two dense columns, busiest first — twenty outlets
+have to cost about as much card as four sensors, or the card stops being worth
+glancing at. Entries reporting zero are named on a single line rather than given
+a row each: an outlet at zero is worth keeping, because a pump that stopped
+looks exactly like that, but it does not deserve the space. Entries that do not
+carry the value at all — a PDU's USB outlets report no wattage — are left out.
+
+This also works for anything else that comes as a list: printer supplies, drive
+bays, sensor banks.
 
 **A UniFi switch reports its PoE draw here and not over SNMP**, whose PoE MIB it
 does not implement, so this is the only route to it — per port under
