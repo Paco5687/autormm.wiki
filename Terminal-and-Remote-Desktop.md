@@ -395,3 +395,19 @@ Esc is released.
 
 This is for mouse-look, CAD orbiting, 3D viewports — anything that hides the
 cursor and steers it. Ordinary desktop work wants it off, which is the default.
+
+**Mouse speed** is in the ⓘ panel. How far the host pointer moves for a given
+movement of yours depends on the application's own sensitivity, so there is no
+right constant — set it to taste. It is remembered per browser.
+
+## The pointer you see
+
+The pointer is drawn as an overlay rather than being part of the picture: the
+hardware cursor is composited by the display, not painted into the framebuffer,
+so screen capture never contains it.
+
+**Its shape is the host's own** — a caret over a text field, a resize arrow on a
+window edge, a game's target icons. That is information the picture does not
+carry, and on Windows it is sent as a small image the first time each shape
+appears and referenced by number after that. Platforms that cannot report a
+shape get a generic arrow instead.

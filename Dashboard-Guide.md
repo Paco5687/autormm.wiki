@@ -444,6 +444,16 @@ rather than a figure — 100 for a percentage. Leave it off for anything with no
 ceiling: a temperature is not a proportion of anything, and a bar needs
 something to be a fraction of.
 
+A fifth field, **`high`**, says a full bar is the good news:
+
+    Health | data[mac=..].satisfaction | % | 100 | high
+
+A bar turns red near the end that means trouble, and which end that is depends
+on what is being measured — a full disk and a full battery are the same bar and
+opposite news. Left off, the alarming end is the top, which is right for
+processor, memory and disk. Say `high` for a signal strength, a battery or a
+health score, and it turns red near empty instead.
+
 Paths are dotted: `a.b.0.c` walks objects and arrays. A segment can also select
 an array entry by a field — `inputs[name=Tmp]` — which **survives the device
 reordering its sensors**, where a path written by position would quietly start
@@ -455,7 +465,11 @@ reported rather than silently dropped, because a probe that broke should not
 look like a device that is fine.
 
 **APIs that need a sign-in** are supported too: HTTP basic, a bearer token, or
-a sign-in request whose cookies are kept and reused until they stop working.
+a sign-in request whose cookies are kept and reused until they stop working. All
+three ask for a **username and password** in ordinary fields — the sign-in posts
+`{"username":…,"password":…}` and keeps whatever cookies come back. There is a
+box for a different body, for an API that names its fields something else; it is
+used only when no username is given, and it has to carry the credentials itself.
 That last one is how appliance controllers usually work — a UniFi controller
 holds the only copy of a smart PDU's per-outlet power and will not part with it
 unauthenticated, since those PDUs have no usable SNMP agent of their own.
@@ -500,7 +514,17 @@ looks exactly like that, but it does not deserve the space. Entries that do not
 carry the value at all — a PDU's USB outlets report no wattage — are left out.
 
 This also works for anything else that comes as a list: printer supplies, drive
-bays, sensor banks.
+bays, sensor banks — and switch ports, which is where it earns its keep on a
+switch that has no PoE to report:
+
+    Ports | data[mac=..].port_table[*name].bytes-r | B/s
+
+**Large figures are shortened.** Device counters are raw — a port's throughput
+arrives as bytes per second, its lifetime traffic as a plain count of bytes —
+and printed literally that is `622343.54B/s`, which is a wall of digits nobody
+reads at ten point. Anything past ten thousand is written with three significant
+figures and an SI prefix instead: `622kB/s`, `1.71TB`. A figure that declares a
+full scale is left exact, because the number beside a bar is a percentage.
 
 **A UniFi switch reports its PoE draw here and not over SNMP**, whose PoE MIB it
 does not implement, so this is the only route to it — per port under
