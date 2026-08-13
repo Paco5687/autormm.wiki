@@ -437,6 +437,12 @@ per line:
 
     Tank temp | istat.inputs[name=Tmp].value | °F
     pH        | istat.inputs[name=pH].value
+    Ink       | supplies[0].level              | %  | 100
+
+A fourth field is **what the reading is a fraction of**, which draws it as a bar
+rather than a figure — 100 for a percentage. Leave it off for anything with no
+ceiling: a temperature is not a proportion of anything, and a bar needs
+something to be a fraction of.
 
 Paths are dotted: `a.b.0.c` walks objects and arrays. A segment can also select
 an array entry by a field — `inputs[name=Tmp]` — which **survives the device
@@ -458,6 +464,33 @@ Credentials never come back to the dashboard: the password, the token and the
 sign-in body all read as `••••••`, and leaving them keeps what is stored. A
 session is held per device rather than established on every poll, and is renewed
 automatically when the controller expires it.
+
+### Presets
+
+**Fill these in from a preset…** writes the whole set for a controller API,
+which is worth having because the paths are long, they repeat the device's MAC,
+and one wrong character shows up as a silent absence a poll later.
+
+Put the status URL in first — the one already known to work, pasted from a
+browser. The sign-in URL is derived from it rather than guessed: a controller
+behind UniFi OS serves its API under `/proxy/network` and signs in at
+`/api/auth/login`, while a self-hosted one does neither, and picking wrong is
+the one thing that reliably wastes an afternoon. Then fill in the sign-in,
+ideally with a **read-only account** rather than the one you administer with.
+
+The device's MAC is not a nicety here: a controller answers for every device it
+has adopted in one document, and the MAC is the only thing that picks one out.
+
+The presets cover smart PDUs, switches and access points. What they write is an
+ordinary set of value lines, so extend them — a PDU reports each outlet
+separately, and naming one is the difference between "the rack draws 380 W" and
+knowing which machine is drawing it:
+
+    Server | data[mac=..].outlet_table[name=Server].outlet_power | W
+
+**A UniFi switch reports its PoE draw here and not over SNMP**, whose PoE MIB it
+does not implement, so this is the only route to it — per port under
+`port_table`, and for the whole switch under `total_used_power`.
 
 For a Neptune Apex the status document is at `/cgi-bin/status.json` on older
 firmware and `/rest/status` on newer ApexOS — a tank temperature next to the
