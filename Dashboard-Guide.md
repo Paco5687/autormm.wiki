@@ -545,6 +545,24 @@ and "port 443 answers" says more about a device than "it replies to ping".
 up and simply not listening on that port. Only silence means gone. Without that
 distinction every wrong port guess would page you.
 
+## Removing a host
+
+An offline card carries a **✕**. It forgets the machine and everything keyed to
+it — stored samples, alert thresholds, mute window, watched services, alert
+state. Left behind, those would be silently reapplied to whatever next took the
+same agent id, and a machine inheriting another's thresholds is a bad way to
+find that out.
+
+**The agent on the machine is not touched.** Removing a host from a dashboard is
+not a request to uninstall software, and on a decommissioned machine there is
+nothing left to uninstall. If the agent is still installed somewhere and runs
+again, the host reappears — which is the correct behaviour for a machine that
+was unplugged rather than retired.
+
+**A connected host cannot be removed**, which is why the ✕ is only on offline
+cards. Removing one would be a no-op with a delay on it: the agent re-registers
+within seconds. Stop its agent first.
+
 ## Fleet actions
 
 **⚡ Fleet** runs one operation across many hosts. Pick who — every online host,
