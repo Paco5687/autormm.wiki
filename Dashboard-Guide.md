@@ -529,8 +529,13 @@ fixable. Read-only, one subtree at a time, and capped at 400 values.
 
 **A failed poll does not mark the device down.** The device answered its TCP
 check; it is SNMP that did not. The card keeps its last good reading and shows a
-⚠ beside the name with the reason in the tooltip — usually a wrong community
-string or SNMP not enabled on the device. The printer MIB's "will not say"
+⚠ beside the name — usually a wrong community string or SNMP not enabled on the
+device.
+
+**Tap the ⚠ to see why.** One mark however many things are wrong, and it lists
+all of them: a device can have an SNMP failure and a broken reading at once, and
+they are separate problems with separate fixes. It stays open until you close
+it, and does not open the device. The printer MIB's "will not say"
 values are reported as unknown rather than as 0%.
 
 Probes are **TCP, not ICMP**. Raw ping needs privileges the hub should not hold,
