@@ -534,6 +534,52 @@ For a Neptune Apex the status document is at `/cgi-bin/status.json` on older
 firmware and `/rest/status` on newer ApexOS — a tank temperature next to the
 fleet CPU is a perfectly good use of a dashboard.
 
+## The network map
+
+**Map**, beside Discover, draws how everything is connected — read from the
+network rather than maintained by anyone, so it cannot drift out of date.
+
+A rack is a tree: a way out at the top, switches under it, everything else
+hanging off those. It is laid out as one rather than as a cloud of springs,
+which means it looks the same every time you open it and matches the shape you
+already have in your head.
+
+**Solid lines are facts, dashed lines are inference.** A link both ends report —
+LLDP, or a controller's own uplink record — is a fact about a cable. An address
+seen on a port only says traffic from it arrived there, which is usually a cable
+and is sometimes three switches away. Drawing them the same would be presenting
+a guess as a fact.
+
+The numbers on a line are the port at each end, which is what turns the picture
+into something you can act on at the rack. **+n** on a device counts the other
+things seen on its ports — the ▤ button on its card lists them by name.
+
+A device with **no link reported** is one the controller has adopted but nothing
+has seen: switched off, unplugged, or on a cable that is not carrying. It sits
+in a row of its own and says so, rather than appearing to hang off the row above.
+
+## What is plugged into which port
+
+A device that reads through a controller — a managed switch — gets a **▤**
+button on its card. It lists every port with what has been seen on it.
+
+The switch already knows: a managed one keeps a table of which MAC address it
+saw on which port, and the controller keeps that alongside the port names its
+operator typed. So this is a read rather than an inventory anybody maintains,
+and it cannot drift out of date.
+
+Each address is named as well as the hub can manage — the device it is, if it is
+one being monitored; the manufacturer otherwise; and the current address either
+way. An unnamed port is then genuinely unknown rather than merely unlabelled,
+which is the interesting case.
+
+**A port whose device has gone is not an empty port.** The switch remembers what
+was last there, and that reads differently from one that never had anything —
+the last occupant is shown in italics as a memory rather than an occupant.
+
+Needs the device's **MAC** as well as its controller URL: the controller answers
+for everything it manages at once, and the MAC is what picks this switch out.
+
 ## Browsing what a device exposes
 
 Editing a device that has SNMP configured reveals a **Browse SNMP** section.
