@@ -569,6 +569,11 @@ seen on its ports and matched nothing the hub knows — the ▤ button on its ca
 lists those too. End devices pack into a grid under their switch; devices that
 feed others get the width their subtree needs.
 
+**The map is something you move around in.** Scroll or pinch to zoom — the spot
+under your pointer stays under your pointer — drag to pan, double-tap to put the
+whole map back. Tap a switch to open its port list. A drag that happens to end
+on a box is a drag, not a request.
+
 A device with **no link reported** is one the controller has adopted but nothing
 has seen: switched off, unplugged, or on a cable that is not carrying. It sits
 in a row of its own and says so, rather than appearing to hang off the row above.
