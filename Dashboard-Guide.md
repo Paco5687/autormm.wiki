@@ -550,6 +550,12 @@ seen on a port only says traffic from it arrived there, which is usually a cable
 and is sometimes three switches away. Drawing them the same would be presenting
 a guess as a fact.
 
+**Wireless clients hang off their access points**, on dotted lines — read from
+the controller's station list, which is fetched alongside the device list using
+the same sign-in. The same bargain as the wired side: a client the hub knows (a
+monitored device, a host running an agent) is drawn and named; the rest are a
+count on the AP. Nineteen phones as nineteen boxes is a map nobody asked for.
+
 **The rest of the dashboard joins the map.** The controller only describes its
 own gear, but the switches see everybody — and the hub already knows most of
 those addresses: monitored devices carry a MAC, and every agent reports its
