@@ -600,6 +600,49 @@ the last occupant is shown in italics as a memory rather than an occupant.
 Needs the device's **MAC** as well as its controller URL: the controller answers
 for everything it manages at once, and the MAC is what picks this switch out.
 
+## Certificate expiry
+
+Any check that reaches a device over **https** — a control panel, an app URL, a
+controller API — has its certificate's expiry read off the handshake the hub is
+already making. Nothing to configure: the date appears as a note on the card
+inside 30 days, becomes a ⚠ inside 14, and stays visible after it passes —
+"expired while unplugged" is exactly the surprise this exists to prevent.
+
+Self-signed certificates are reported as such, because "expiring" and "expiring
+and self-signed" are fixed by different people. Verification stays off: the
+question is the date, not trust. The certificate is read every few hours, not
+every check.
+
+## Traffic
+
+**Traffic**, beside Map, ranks every port on every controller-read switch by
+what it is carrying right now, with what is on the end of each. Ports carrying
+a link to another switch or the gateway are marked **uplink** — their rate is
+everything beyond them, not one machine. SNMP-only devices appear as a
+whole-device figure, said as such.
+
+This is ports and bytes, not applications: it answers "which link is busy and
+what is plugged into it", not "what is the traffic". That half needs flow
+export and classification, which this deliberately does not attempt.
+
+## Device logs
+
+**Logs**, beside Map, shows what the devices are saying over syslog — the
+firewall, the switches, the NAS: exactly the machines that cannot run an agent
+and have the most to announce.
+
+Off unless configured: start the hub with `-syslog :5514` (or
+`AUTORMM_SYSLOG=:5514`) and point each device's remote syslog at the hub.
+Sources are named from the dashboard's own cards, errors and warnings are
+coloured, and the view refreshes while open. Storage is a bounded ring — twenty
+thousand messages, a week — because an unbounded log store on a small disk is a
+way to lose the hub.
+
+UDP syslog is unauthenticated and trivially spoofed: keep the listener on the
+LAN, and read a message as what a device said rather than proof of who said it.
+Both the hub's receive time and the device's claimed time are kept — device
+clocks are wrong often enough that the difference is itself a finding.
+
 ## Browsing what a device exposes
 
 Editing a device that has SNMP configured reveals a **Browse SNMP** section.
