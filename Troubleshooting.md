@@ -69,6 +69,45 @@ screen.)
   desktop installer sets this up. Running the agent as a system service (no
   session) won't capture the screen.
 
+## Remote is greyed out on a Linux desktop
+
+The agent is connected, so it registered with `can_stream=false`. There are two
+causes, and the first one is not a fault.
+
+**Is anyone logged in at that machine's screen?** On Linux the X session *is* the
+login session: a desktop sitting at its greeter, or one that has just rebooted,
+has no display to capture and the agent is right to say so. A graphical session
+shows up in `loginctl list-sessions` as `Type=x11`; if none does, either log in
+at the machine or re-run the desktop install command with `&autologin=1` so it
+logs itself in at boot. (From v0.7.12 the agent notices a display appearing
+within about 15 seconds and re-registers on its own, so you no longer have to
+restart it after logging in.)
+
+Otherwise it is pointed at the wrong X display or the wrong authority file.
+Compare what it was given with what the session actually uses:
+
+```bash
+systemctl --user show -p Environment autormm-agent
+journalctl --user -u autormm-agent -n 20 --no-pager | grep -o 'stream=[a-z]*'
+loginctl show-session "$(loginctl show-user "$USER" -p Display --value)" -p Type -p Display
+ls -l /run/user/$(id -u)/gdm/Xauthority ~/.Xauthority
+```
+
+Under GDM the authority file is `/run/user/<uid>/gdm/Xauthority`, not
+`~/.Xauthority`, and a session that was not the first on its seat is on `:1`.
+Re-running the desktop install command detects both and tells you what it found;
+to fix it by hand, edit `~/.config/systemd/user/autormm-agent.service` and then
+`systemctl --user daemon-reload && systemctl --user restart autormm-agent`.
+
+Two agents on one machine look the same from the dashboard: a headless system
+service and a desktop user service both register under the same agent id (the
+hostname) and claim the same slot on the hub, so whichever reconnected last
+decides whether the host appears streamable. On a desktop, keep the user one:
+
+```bash
+sudo systemctl disable --now autormm-agent
+```
+
 ## Windows agent (system-tray app)
 
 On v0.4.1+ the Windows install is a **tray app** that needs **no admin** — it

@@ -21,6 +21,22 @@ curl -fsSL "http://<hub-ip>:8765/install.sh?token=<enroll>" | sudo sh
 curl -fsSL "http://<hub-ip>:8765/install.sh?token=<enroll>&desktop=1" | sh
 ```
 
+**Linux — desktop, unattended** (same, plus GDM autologin)
+```bash
+curl -fsSL "http://<hub-ip>:8765/install.sh?token=<enroll>&desktop=1&autologin=1" | sh
+```
+
+On Linux the X session *is* the login session, so a desktop with nobody signed
+in has no screen to share — after a reboot the host comes back monitor-only until
+someone logs in at it. `&autologin=1` sets `AutomaticLoginEnable` in GDM's
+`custom.conf` (keeping the original as `custom.conf.autormm.bak`), so the machine
+reaches its desktop on its own and Remote works unattended. It needs passwordless
+sudo on that host, and it prints the key to set by hand when there is none.
+
+It also means the machine boots past its login screen, so lock the screen when
+you leave it: a locked X session still streams, and you can unlock it from the
+viewer.
+
 **Windows** — run in a normal PowerShell (no admin needed), signed in as the
 user who sits at the console:
 ```powershell
